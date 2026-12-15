@@ -152,3 +152,7 @@ Status: working = functional · ui = screen built, data/backend placeholder · p
 
 ATHAR Mushafs: Hafs, Warsh, Fahd page editions + flowing reader + tajweed reader, persisted position per edition, Mushaf Library screen; plus Qaloon and Indo-Pak.
 Refused: ads, tracking, streak shame, leaderboards, virtual currency, premium-locking sacred content, AI-as-imam/fatwa, unmoderated forums/livestreams.
+## Phase 7 (Quran Tayiba)
+Directory (144 registry, search/filter, honest status doors), Ramadan mode,
+Friday rhythm, daily-ayah archive, Islamic events, Halal Nearby (OSM),
+Foundations pathways. See PARITY.md Phase 7 for counts and remaining waves.

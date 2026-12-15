@@ -1,25 +1,53 @@
 {
   "expo": {
     "android": {
-      "package": "com.athar.golden"
+      "package": "com.athar.golden",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "data": [
+            {
+              "scheme": "athar"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
     "ios": {
       "bundleIdentifier": "com.athar.golden",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.athar.golden"
+        ]
+      }
     },
-    "name": "ATHAR Golden",
+    "name": "Quran Tayiba",
     "orientation": "portrait",
     "plugins": [
       "expo-location",
       "expo-notifications",
-      "expo-asset"
+      "expo-asset",
+      "./plugins/withAtharWidgets.js"
     ],
-    "scheme": "athargolden",
+    "scheme": [
+      "athar",
+      "athargolden"
+    ],
     "slug": "athar-golden",
     "splash": {
       "backgroundColor": "#FBF3DC"
     },
     "userInterfaceStyle": "automatic",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "extra": {
+      "eas": {
+        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
+      }
+    }
   }
 }

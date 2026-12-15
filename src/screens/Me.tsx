@@ -3,6 +3,7 @@ import { Text, TextInput, View } from 'react-native';
 import { Screen, Card, H, P, Muted, Btn, Row, Tile } from '../components/ui';
 import { useApp } from '../store/AppContext';
 import { FOUNDATIONS, CALM, SEERAH } from '../data/content';
+import { LANGS, TOTAL_KEYS, t } from '../i18n';
 
 export function Me() {
   const { go, s } = useApp();
@@ -16,13 +17,17 @@ export function Me() {
         <Btn label="Open tracker" onPress={() => go('Tracker')} />
       </Card>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        <Tile label="Tools" route="Tools" />
         <Tile label="Tracker" route="Tracker" />
         <Tile label="Khatmah" route="Khatmah" />
+        <Tile label="Statistics" route="Statistics" />
         <Tile label="Zakat" route="Zakat" />
         <Tile label="Calm" route="Calm" />
-        <Tile label="Learn" route="Foundations" />
+        <Tile label="Learn" route="Learn" />
         <Tile label="Sadaqa" route="Sadaqa" />
         <Tile label="My Duas" route="Personal" />
+        <Tile label="Offline Packs" route="Offline" />
+        <Tile label="Widgets" route="Widgets" />
         <Tile label="Settings" route="Settings" />
       </View>
       <Card>
@@ -35,7 +40,7 @@ export function Me() {
 }
 
 export function Tracker() {
-  const { s, update } = useApp();
+  const { s, update, logActivity } = useApp();
   const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
   return (
     <Screen title="Worship Tracker & Qada" sub="Honest counts · mercy for illness, travel and grief">
@@ -46,7 +51,7 @@ export function Tracker() {
             <Btn
               ghost={!s.prayed[p]}
               label={s.prayed[p] ? 'Prayed ✓' : 'Mark prayed'}
-              onPress={() => update({ prayed: { ...s.prayed, [p]: !s.prayed[p] } })}
+              onPress={() => { if (!s.prayed[p]) logActivity({ prayers: 1 }); update({ prayed: { ...s.prayed, [p]: !s.prayed[p] } }); }}
             />
           </Row>
           <Row>
@@ -64,40 +69,7 @@ export function Tracker() {
           <Btn ghost label="Fasted" onPress={() => update({ fasts: Math.max(0, s.fasts - 1) })} />
         </Row>
       </Card>
-      <Muted>Note: prayed marks are a single-day set in this MVP; dated history lands with the stats pack.</Muted>
-    </Screen>
-  );
-}
-
-export function Khatmah() {
-  const { s, update } = useApp();
-  const days = s.khatmahDays;
-  const per = Math.ceil(604 / days);
-  const end = Math.min(604, s.khatmahStartPage + per - 1);
-  const today = new Date().toISOString().slice(0, 10);
-  const doneToday = s.khatmahDoneOn === today;
-  return (
-    <Screen title="Khatmah Planner" sub="Pick a pace · missed a day? Extend — never auto-escalate">
-      <Row>
-        {[3, 5, 7, 10, 14, 15, 21, 29, 30, 60].map(d => (
-          <Btn key={d} ghost={days !== d} label={`${d}d`} onPress={() => update({ khatmahDays: d })} />
-        ))}
-      </Row>
-      <Card>
-        <H>{days} days → ~{per} pages/day</H>
-        <P>
-          Today's wird: pages {s.khatmahStartPage}–{end} of 604
-          {doneToday ? ' · done today, alhamdulillah' : ''}
-        </P>
-        {!doneToday && (
-          <Btn
-            label="Mark today's wird done"
-            onPress={() => update({ khatmahDoneOn: today, khatmahStartPage: end >= 604 ? 1 : end + 1 })}
-          />
-        )}
-        <Btn ghost label="Restart from page 1" onPress={() => update({ khatmahStartPage: 1, khatmahDoneOn: '' })} />
-      </Card>
-      <Muted>Group khatmah, reminders and dua al-khatm: next phase (see PARITY.md).</Muted>
+      <Muted>Prayed marks credit today's statistics (Me → Statistics). The toggle set itself is single-day in this MVP.</Muted>
     </Screen>
   );
 }
@@ -160,7 +132,7 @@ export function Sadaqa() {
   const { s, update } = useApp();
   const [amt, setAmt] = useState('');
   return (
-    <Screen title="Sadaqa & Giving Ledger" sub="ATHAR never holds funds">
+    <Screen title="Sadaqa & Giving Ledger" sub="Quran Tayiba never holds funds — no custody, no commission">
       <Card>
         <H>Private giving ledger</H>
         {s.ledger.length === 0 && <Muted>Nothing logged yet.</Muted>}
@@ -191,20 +163,30 @@ export function Settings() {
     color: theme.text, minHeight: 52, backgroundColor: theme.card,
   } as const;
   return (
-    <Screen title="Settings" sub="Guest-first · no analytics · sacred content free">
+    <Screen title={t(s.language, 'settings')} sub="Guest-first · no analytics · sacred content free">
       <Card>
-        <H>Look &amp; Feel</H>
+        <H>{t(s.language, 'lookAndFeel')}</H>
         <P>Design pack: {theme.name}</P>
-        <Btn label="Choose design" onPress={() => go('Designs')} />
+        <Btn label={t(s.language, 'chooseDesign')} onPress={() => go('Designs')} />
       </Card>
       <Card>
-        <H>Language</H>
+        <H>{t(s.language, 'language')}</H>
         <Row>
-          {([['en', 'English'], ['ar', 'العربية'], ['ur', 'اردو']] as const).map(([code, label]) => (
-            <Btn key={code} ghost={s.language !== code} label={label} onPress={() => update({ language: code })} />
+          {LANGS.map(({ code, label, rtl, coverage }) => (
+            <Btn
+              key={code}
+              ghost={s.language !== code}
+              label={`${label} · ${coverage}%${rtl ? ' · RTL' : ''}`}
+              onPress={() => update({ language: code })}
+            />
           ))}
         </Row>
-        <Muted>Preference saved. Full UI translation packs (Golden has 27 languages) are a licensed-content phase — interface is English in this MVP.</Muted>
+        <Muted>
+          {LANGS.length} languages here (English + {LANGS.length - 1} core packs) of Golden's 27. Coverage % is computed
+          from the {TOTAL_KEYS} core UI strings only — most in-app content is still English. Translations are
+          machine-assisted and pending native-speaker review. RTL: Arabic, Urdu, Persian; restart may be needed
+          for full RTL mirroring on device.
+        </Muted>
       </Card>
       <Card>
         <H>Prayer location &amp; method</H>
@@ -219,11 +201,11 @@ export function Settings() {
         </Row>
       </Card>
       <Card>
-        <H>Reader</H>
-        <P>Arabic size {s.readerFontSize} · adjust with A−/A+ in the reader. Noto Naskh Arabic bundling is a release task (ATH-01).</P>
+        <H>{t(s.language, 'reader')}</H>
+        <P>Arabic size {s.readerFontSize} · adjust with A−/A+ in the reader. Bundled Noto Naskh Arabic (OFL) since Phase 2.</P>
       </Card>
       <Card>
-        <H>Privacy</H>
+        <H>{t(s.language, 'privacy')}</H>
         <P>All data stays on this device (AsyncStorage). No account, no tracking. Export/delete tools are a release task.</P>
       </Card>
       <Card>

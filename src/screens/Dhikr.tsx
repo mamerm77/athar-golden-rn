@@ -3,7 +3,7 @@ import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row, Tile } from '../components/ui';
 import { AZKAR_SETS, RABBANA, NAMES, HADITH } from '../data/content';
-import { useApp } from '../store/AppContext';
+import { useApp, todayKey } from '../store/AppContext';
 
 export function Dhikr() {
   const { go } = useApp();
@@ -32,15 +32,21 @@ export function Dhikr() {
           </Card>
         </TouchableOpacity>
       ))}
-      <Muted>Hisn al-Muslim full 132 chapters: corpus licensing/proofreading pending — seed sets above are sourced per item.</Muted>
+      <Card>
+        <H>Hisn al-Muslim — full library</H>
+        <Muted>All chapters live from the official hisnmuslim.com API (Arabic, transliteration, translation, repeat counts, audio), cached on device. Seed sets above keep per-item grading; the API does not supply grading.</Muted>
+        <Btn label="Open Athkar library" onPress={() => go('Athkar')} />
+      </Card>
     </Screen>
   );
 }
 
 export function AzkarSet({ params }: any) {
+  const { logActivity } = useApp();
   const set = AZKAR_SETS.find(x => x.id === params?.id) || AZKAR_SETS[0];
   const [i, setI] = useState(0);
   const [c, setC] = useState(0);
+  const [credited, setCredited] = useState(false);
   const done = i >= set.items.length;
   const item = set.items[Math.min(i, set.items.length - 1)];
   const tap = () => {
@@ -49,6 +55,10 @@ export function AzkarSet({ params }: any) {
     if (n >= item.count) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setC(0);
+      if (i + 1 >= set.items.length && !credited) {
+        setCredited(true);
+        logActivity({ adhkar: set.items.reduce((a, x) => a + x.count, 0) });
+      }
       setI(i + 1);
     } else {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -64,7 +74,7 @@ export function AzkarSet({ params }: any) {
       {done ? (
         <Card>
           <H>Complete — may Allah accept it</H>
-          <Btn label="Start again" onPress={() => { setI(0); setC(0); }} />
+          <Btn label="Start again" onPress={() => { setI(0); setC(0); setCredited(false); }} />
         </Card>
       ) : (
         <TouchableOpacity onPress={tap} accessibilityRole="button" accessibilityLabel={`Count. ${item.count - c} remaining`}>
@@ -92,7 +102,7 @@ const TASBIH_PHRASES = [
   { label: 'Allahu Akbar', ar: 'اللَّهُ أَكْبَرُ' },
 ];
 export function Tasbih() {
-  const { s, update } = useApp();
+  const { s, update, logActivity } = useApp();
   const [c, setC] = useState(0);
   const [phrase, setPhrase] = useState(TASBIH_PHRASES[0]);
   const [target, setTarget] = useState(33);
@@ -103,6 +113,7 @@ export function Tasbih() {
       tasbihTotal: s.tasbihTotal + 1,
       ...(phrase.label === 'Astaghfirullah' ? { istighfar: s.istighfar + 1 } : {}),
     });
+    logActivity({ tasbih: 1 });
     if (n % target === 0) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     else Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   };
@@ -118,6 +129,16 @@ export function Tasbih() {
           <Btn key={t} ghost={target !== t} label={`Target ${t}`} onPress={() => setTarget(t)} />
         ))}
       </Row>
+      <Card>
+        <H>Daily goal: {s.tasbihGoal}</H>
+        <P>Today: {(s.activity[todayKey()]?.tasbih || 0)} counted{((s.activity[todayKey()]?.tasbih || 0) >= s.tasbihGoal) ? ' · goal reached, alhamdulillah' : ''}</P>
+        <Row>
+          {[33, 100, 300, 1000].map(g => (
+            <Btn key={g} ghost={s.tasbihGoal !== g} label={`Goal ${g}`} onPress={() => update({ tasbihGoal: g })} />
+          ))}
+        </Row>
+        <Muted>Streaks and milestones live in Me → Statistics. No streak-shame: missed days are met with mercy.</Muted>
+      </Card>
       <TouchableOpacity onPress={tap} accessibilityRole="button" accessibilityLabel={`Count ${phrase.label}. Current ${c}`}>
         <ScriptureCard style={{ minHeight: 280, justifyContent: 'center', alignItems: 'center' }}>
           <Ar size={36}>{phrase.ar}</Ar>

@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { Audio } from 'expo-av';
-import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row, Badge } from '../components/ui';
+import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row } from '../components/ui';
 import { SURAHS } from '../data/surahs';
-import { MUSHAFS, RECITERS, TRANSLATIONS, TAFSEERS } from '../data/content';
 import { fetchSurah, Ayah } from '../services/api';
 import { useApp } from '../store/AppContext';
+import { t } from '../i18n';
 
 export function Quran() {
   const { go, theme, s } = useApp();
@@ -24,16 +24,19 @@ export function Quran() {
     return matchesQ && matchesF;
   });
   return (
-    <Screen title="Quran" sub="114 surahs · search by name or number">
+    <Screen title={t(s.language, 'Quran')} sub="114 surahs · search by name or number">
       <Card>
-        <H>Continue</H>
+        <H>{t(s.language, 'continueLabel')}</H>
         <P>{s.lastRead}</P>
-        <Btn label="Resume reading" onPress={() => go('Reader', { surah: s.lastReadSurah })} />
+        <Btn label={t(s.language, 'continueReading')} onPress={() => go('Reader', { surah: s.lastReadSurah })} />
+        <Btn ghost
+          label={`Continue Mushaf · page ${s.mushafPage || s.mushafPositions.hafs || 1} of 604`}
+          onPress={() => go('Mushaf')} />
       </Card>
       <TextInput
         value={q}
         onChangeText={setQ}
-        placeholder="Search surah…"
+        placeholder={t(s.language, 'searchSurahPlaceholder')}
         accessibilityLabel="Search surah"
         style={{ backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: 14, padding: 14, color: theme.text, minHeight: 52 }}
       />
@@ -43,9 +46,12 @@ export function Quran() {
         ))}
       </Row>
       <Row>
-        <Btn ghost label="Mushaf editions" onPress={() => go('Mushaf')} />
-        <Btn ghost label="Ayah Deck" onPress={() => go('Deck')} />
-        <Btn ghost label="Library catalogue" onPress={() => go('Catalogue')} />
+        <Btn ghost label={t(s.language, 'booksLibrary')} onPress={() => go('Books')} />
+        <Btn ghost label={t(s.language, 'audioReciters')} onPress={() => go('Audio')} />
+        <Btn ghost label={t(s.language, 'mushafEditions')} onPress={() => go('Mushaf')} />
+        <Btn ghost label={t(s.language, 'ayahDeck')} onPress={() => go('Deck')} />
+        <Btn ghost label={t(s.language, 'searchTopics')} onPress={() => go('Search')} />
+        <Btn ghost label={t(s.language, 'hadithCollections')} onPress={() => go('Hadith')} />
       </Row>
       {list.length === 0 && <Muted>No surahs match. Bookmarks and hifz marks appear here once saved.</Muted>}
       {list.map(surah => (
@@ -67,10 +73,12 @@ export function Quran() {
 
 export function Reader({ params }: any) {
   const n: number = params?.surah || 1;
-  const { s, update, theme } = useApp();
+  const { s, update, theme, go } = useApp();
   const [ayahs, setAyahs] = useState<Ayah[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [hide, setHide] = useState(false);
+  const [noteKey, setNoteKey] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState('');
   const [playing, setPlaying] = useState<number | null>(null);
   const soundRef = useRef<Audio.Sound | null>(null);
   const ayahsRef = useRef<Ayah[]>([]);
@@ -79,7 +87,7 @@ export function Reader({ params }: any) {
   useEffect(() => {
     let alive = true;
     setState('loading');
-    fetchSurah(n)
+    fetchSurah(n, s.translationEdition, s.reciterEdition)
       .then(a => { if (alive) { setAyahs(a); setState('ready'); } })
       .catch(() => { if (alive) setState('error'); });
     return () => {
@@ -87,11 +95,17 @@ export function Reader({ params }: any) {
       soundRef.current?.unloadAsync().catch(() => {});
       soundRef.current = null;
     };
-  }, [n]);
+  }, [n, s.translationEdition, s.reciterEdition]);
 
-  const playFrom = async (index: number) => {
+  const repeatsRef = useRef(0);
+  const playFrom = async (index: number, isRepeat = false) => {
     const list = ayahsRef.current;
-    if (index >= list.length) { setPlaying(null); return; }
+    if (index >= list.length) {
+      // repeatAyah 0 = loop the passage; otherwise stop at surah end.
+      if (s.repeatAyah === 0 && list.length) return playFrom(0);
+      setPlaying(null); return;
+    }
+    if (!isRepeat) repeatsRef.current = 0;
     const a = list[index];
     try {
       await soundRef.current?.unloadAsync().catch(() => {});
@@ -100,7 +114,13 @@ export function Reader({ params }: any) {
       setPlaying(a.n);
       update({ lastRead: `${SURAHS[n - 1].name} ${n}:${a.n}`, lastReadSurah: n, lastReadAyah: a.n });
       sound.setOnPlaybackStatusUpdate(st => {
-        if (st.isLoaded && st.didJustFinish) playFrom(index + 1);
+        if (st.isLoaded && st.didJustFinish) {
+          // Repeat this ayah (repeatAyah times total) before advancing.
+          if (s.repeatAyah > 1 && repeatsRef.current < s.repeatAyah - 1) {
+            repeatsRef.current += 1;
+            playFrom(index, true);
+          } else playFrom(index + 1);
+        }
       });
     } catch {
       setPlaying(null);
@@ -117,12 +137,20 @@ export function Reader({ params }: any) {
   };
 
   return (
-    <Screen title={SURAHS[n - 1].name} sub="Uthmani text · Saheeh International · Alafasy audio (AlQuran Cloud — licence check before release)">
+    <Screen title={SURAHS[n - 1].name} sub={`Uthmani text · ${s.translationName} · ${s.reciterName} (streamed, credited — see Books/Audio for licence notes)`}>
       <Row>
         <Btn label={playing ? 'Stop audio' : 'Play surah'} onPress={() => (playing ? stop() : playFrom(0))} />
         <Btn ghost label={hide ? 'Show verses' : 'Hide verses (hifz)'} onPress={() => setHide(!hide)} />
         <Btn ghost label="A−" onPress={() => update({ readerFontSize: Math.max(20, s.readerFontSize - 2) })} />
         <Btn ghost label="A+" onPress={() => update({ readerFontSize: Math.min(42, s.readerFontSize + 2) })} />
+      </Row>
+      <Row>
+        <Muted>Repeat:</Muted>
+        {[1, 3, 5].map(r => (
+          <Btn key={r} ghost={s.repeatAyah !== r} label={r === 1 ? 'Once' : `Ayah ×${r}`}
+            onPress={() => update({ repeatAyah: r })} />
+        ))}
+        <Btn ghost={s.repeatAyah !== 0} label="Loop passage" onPress={() => update({ repeatAyah: 0 })} />
       </Row>
       {state === 'loading' && <P>Loading surah…</P>}
       {state === 'error' && (
@@ -145,7 +173,7 @@ export function Reader({ params }: any) {
             <P>{a.en}</P>
             <Muted>
               {m === 'known' ? 'Known · ' : m === 'needs' ? 'Needs work · ' : 'Tap Arabic to mark hifz · '}
-              Tafseer: licensed catalogue needed (placeholder)
+              Tafsir: {s.tafsirName} (Details)
             </Muted>
             <Row>
               <Btn ghost label={isPlaying ? 'Playing…' : 'Play ayah'} onPress={() => playFrom(i)} />
@@ -161,12 +189,58 @@ export function Reader({ params }: any) {
                   })
                 }
               />
+              <Btn ghost label="Details" onPress={() => go('AyahDetail', { surah: n, ayah: a.n, ar: a.ar, en: a.en })} />
+              <Btn
+                ghost
+                label={s.notes[key] ? 'Edit note' : 'Add note'}
+                onPress={() => {
+                  if (noteKey === key) setNoteKey(null);
+                  else { setNoteKey(key); setNoteDraft(s.notes[key] || ''); }
+                }}
+              />
               <Btn
                 ghost
                 label={s.playlist.includes(key) ? 'In playlist' : '+ Playlist'}
-                onPress={() => { if (!s.playlist.includes(key)) update({ playlist: [...s.playlist, key] }); }}
+                onPress={() => {
+                  if (s.playlist.includes(key)) return;
+                  const items = [...s.playlist, key];
+                  const lists = s.playlists.length
+                    ? s.playlists.map((l, i) => (i === 0 ? { ...l, items: [...new Set([...l.items, key])] } : l))
+                    : [{ id: 'default', name: 'My playlist', items }];
+                  update({ playlist: items, playlists: lists });
+                }}
               />
             </Row>
+            {!!s.notes[key] && noteKey !== key && <Muted>Note: {s.notes[key]}</Muted>}
+            {noteKey === key && (
+              <View>
+                <TextInput
+                  value={noteDraft}
+                  onChangeText={setNoteDraft}
+                  multiline
+                  autoFocus
+                  placeholder={`Note on ${n}:${a.n}…`}
+                  accessibilityLabel={`Note on ayah ${n}:${a.n}`}
+                  style={{
+                    backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: 14,
+                    padding: 12, color: theme.text, minHeight: 84, textAlignVertical: 'top', marginTop: 8,
+                  }}
+                />
+                <Row>
+                  <Btn
+                    label="Save note"
+                    onPress={() => {
+                      const notes = { ...s.notes };
+                      if (noteDraft.trim()) notes[key] = noteDraft.trim();
+                      else delete notes[key];
+                      update({ notes });
+                      setNoteKey(null);
+                    }}
+                  />
+                  <Btn ghost label="Cancel" onPress={() => setNoteKey(null)} />
+                </Row>
+              </View>
+            )}
           </ScriptureCard>
         );
       })}
@@ -174,36 +248,7 @@ export function Reader({ params }: any) {
   );
 }
 
-export function Mushaf() {
-  const { go, s: st, update } = useApp();
-  const [ed, setEd] = useState(MUSHAFS[0]);
-  const page = st.mushafPositions[ed.id] || 1;
-  const setPage = (p: number) => update({ mushafPositions: { ...st.mushafPositions, [ed.id]: p } });
-  return (
-    <Screen title="Mushaf Library" sub="Editions and positions are real; page images need a licence — no copied Mushaf assets are bundled">
-      <Row>
-        {MUSHAFS.map(m => (
-          <Btn key={m.id} ghost={ed.id !== m.id} label={m.name} onPress={() => setEd(m)} />
-        ))}
-      </Row>
-      <ScriptureCard style={{ minHeight: 420 }}>
-        <Badge label={ed.riwayah} />
-        <H>{ed.name} — Page {page} / {ed.pages}</H>
-        <Ar size={30}>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝</Ar>
-        <Muted>
-          {ed.note}. This sample text is a placeholder for the licensed page-image pack
-          (King Fahd Complex / publisher licence required). Until then, read in the flowing reader.
-        </Muted>
-        <Btn label="Read in flowing reader" onPress={() => go('Reader', { surah: 1 })} />
-      </ScriptureCard>
-      <Row>
-        <Btn ghost label="‹ Prev page" onPress={() => setPage(Math.max(1, page - 1))} />
-        <Btn ghost label="Next page ›" onPress={() => setPage(Math.min(ed.pages, page + 1))} />
-        <Btn ghost label="Go to surah" onPress={() => go('Quran')} />
-      </Row>
-    </Screen>
-  );
-}
+// Mushaf page reader lives in ./Mushaf.tsx (real 604-page Hafs Madani reader).
 
 export function Deck() {
   const [i, setI] = useState(0);
@@ -229,25 +274,3 @@ export function Deck() {
   );
 }
 
-export function Catalogue() {
-  return (
-    <Screen title="Library" sub="Honest counts: what is wired today vs the licensed catalogue target">
-      <Card>
-        <H>Reciters — 1 wired (Alafasy), {RECITERS.length} shortlisted, 200+ licensed target</H>
-        {RECITERS.map(r => <P key={r}>• {r}{r.includes('Alafasy') ? ' — wired in reader' : ' — licence needed'}</P>)}
-      </Card>
-      <Card>
-        <H>Translations — 1 wired (Saheeh International)</H>
-        {TRANSLATIONS.map(r => <P key={r}>• {r}{r.startsWith('Saheeh') ? ' — wired in reader' : ' — licence needed'}</P>)}
-      </Card>
-      <Card>
-        <H>Tafseer — none wired yet</H>
-        {TAFSEERS.map(r => <P key={r}>• {r} — licensed catalogue needed</P>)}
-      </Card>
-      <Card>
-        <H>Playlists & repeat</H>
-        <P>Ayah playlist is saved from the reader. Repeat ranges (ayah/passage/hizb/juz) and offline packs are next — see PARITY.md.</P>
-      </Card>
-    </Screen>
-  );
-}

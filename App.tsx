@@ -1,50 +1,119 @@
-import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, Text, TouchableOpacity, Linking } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider, useApp } from './src/store/AppContext';
 import Home from './src/screens/Home';
-import { Quran, Reader, Mushaf, Deck, Catalogue } from './src/screens/Quran';
-import { Dhikr, AzkarSet, Tasbih, Rabbana, Names, Hadith, Personal } from './src/screens/Dhikr';
+import { Quran, Reader, Deck } from './src/screens/Quran';
+import { Mushaf } from './src/screens/Mushaf';
+import { Books, AudioCatalogue, Playlists, AyahDetail } from './src/screens/Library';
+import { useFonts, NotoNaskhArabic_400Regular, NotoNaskhArabic_700Bold } from '@expo-google-fonts/noto-naskh-arabic';
+import { Dhikr, AzkarSet, Tasbih, Rabbana, Hadith, Personal } from './src/screens/Dhikr';
+import { Tools, Athkar, HisnChapter, Khatmah, Timetable, Mosques, Statistics, Names99, Hijri } from './src/screens/Tools';
 import { Prayer, Qibla, Fajr, Ramadan } from './src/screens/Prayer';
-import { Me, Tracker, Khatmah, Zakat, Calm, Foundations, Sadaqa, Settings } from './src/screens/Me';
+import { Me, Tracker, Zakat, Calm, Foundations, Sadaqa, Settings } from './src/screens/Me';
 import Designs from './src/screens/Designs';
+import { Learn, Qaida, QaidaLesson, Kids, Hajj, Offline, Widgets } from './src/screens/Education';
+import { HadithLibrary, HadithCollection, HadithSection, QuranSearch, TopicDetail, VerseVideo } from './src/screens/Phase5';
+import { t, isRTL, StringKey } from './src/i18n';
 import { Index, Feature } from './src/screens/FeatureIndex';
+import { Directory, FeatureDoor, Friday, Archive, Events, Nearby, RamadanMode, Pathways } from './src/screens/Tayiba';
+import { MushafLibrary, PdfViewer } from './src/screens/MushafLibrary';
+import { DeskClock, ShareCards, HifzReview, Journal, FocusMode, MoreTools } from './src/screens/Phase8';
 
 // Blueprint §3.1: five tabs, forever. Designs lives in Me → Look & Feel;
 // the Feature Index is an internal QA route, never shipped navigation.
 const TABS = ['Home', 'Quran', 'Dhikr', 'Prayer', 'Me'];
 
 function Shell() {
-  const { route, go, theme, tab, setTab } = useApp();
+  const { route, go, theme, tab, setTab, s } = useApp();
+  // Phase 4 deep links (Spotlight/shortcut groundwork): athar://surah/112,
+  // athar://prayer, athar://khatmah, athar://athkar, athar://learn, athar://qibla
+  useEffect(() => {
+    const handle = (url: string | null) => {
+      if (!url) return;
+      const m = url.replace(/^athar(golden)?:\/\//, '').split(/[/?#]/).filter(Boolean);
+      const [head, arg] = m;
+      if (head === 'surah' && arg) { setTab('Quran'); go('Reader', { surah: Number(arg) || 1 }); }
+      else if (head === 'prayer') { setTab('Prayer'); go('Prayer'); }
+      else if (head === 'qibla') { setTab('Prayer'); go('Qibla'); }
+      else if (head === 'khatmah') { setTab('Me'); go('Khatmah'); }
+      else if (head === 'athkar') { setTab('Dhikr'); go('Athkar'); }
+      else if (head === 'learn') { setTab('Me'); go('Learn'); }
+      else if (head === 'hajj') { setTab('Me'); go('Hajj'); }
+      else if (head === 'hadith') { setTab('Dhikr'); go('Hadith'); }
+      else if (head === 'search') { setTab('Quran'); go('Search'); }
+    };
+    Linking.getInitialURL().then(handle).catch(() => {});
+    const sub = Linking.addEventListener('url', e => handle(e.url));
+    return () => sub.remove();
+  }, []);
   const screen = () => {
     switch (route.name) {
       case 'Quran': return <Quran />;
       case 'Reader': return <Reader params={route.params} />;
-      case 'Mushaf': return <Mushaf />;
+      case 'Mushaf': return <Mushaf params={route.params} />;
       case 'Deck': return <Deck />;
-      case 'Catalogue': return <Catalogue />;
+      case 'Books':
+      case 'Catalogue': return <Books />; // canonical home: Quran tab
+      case 'Audio': return <AudioCatalogue />;
+      case 'Playlists': return <Playlists />;
+      case 'AyahDetail': return <AyahDetail params={route.params} />;
       case 'Dhikr': return <Dhikr />;
       case 'AzkarSet': return <AzkarSet params={route.params} />;
       case 'Tasbih': return <Tasbih />;
       case 'Rabbana': return <Rabbana />;
-      case 'Names': return <Names />;
-      case 'Hadith': return <Hadith />;
+      case 'Names': return <Names99 />;
+      case 'Tools': return <Tools />;
+      case 'Athkar': return <Athkar />;
+      case 'HisnChapter': return <HisnChapter params={route.params} />;
+      case 'Timetable': return <Timetable />;
+      case 'Mosques': return <Mosques />;
+      case 'Statistics': return <Statistics />;
+      case 'Hijri': return <Hijri />;
+      case 'Hadith': return <HadithLibrary />;
+      case 'HadithSeed': return <Hadith />;
+      case 'HadithCollection': return <HadithCollection params={route.params} />;
+      case 'HadithSection': return <HadithSection params={route.params} />;
+      case 'Search': return <QuranSearch />;
+      case 'TopicDetail': return <TopicDetail params={route.params} />;
+      case 'VerseVideo': return <VerseVideo params={route.params} />;
       case 'Personal': return <Personal />;
       case 'Prayer': return <Prayer />;
       case 'Qibla': return <Qibla />;
       case 'Fajr': return <Fajr />;
-      case 'Ramadan': return <Ramadan />;
+      case 'Ramadan': return <RamadanMode />;
       case 'Me': return <Me />;
       case 'Tracker': return <Tracker />;
       case 'Khatmah': return <Khatmah />;
       case 'Zakat': return <Zakat />;
       case 'Calm': return <Calm />;
-      case 'Foundations': return <Foundations />;
+      case 'Foundations': return <Pathways />;
       case 'Sadaqa': return <Sadaqa />;
       case 'Settings': return <Settings />;
+      case 'Learn': return <Learn />;
+      case 'Qaida': return <Qaida />;
+      case 'QaidaLesson': return <QaidaLesson params={route.params} />;
+      case 'Kids': return <Kids />;
+      case 'Hajj': return <Hajj />;
+      case 'Offline': return <Offline />;
+      case 'Widgets': return <Widgets />;
       case 'Designs': return <Designs />; // reached via Me → Look & Feel only
       case 'Index': return <Index />; // internal QA only
       case 'Feature': return <Feature params={route.params} />;
+      case 'Directory': return <Directory />;
+      case 'FeatureDoor': return <FeatureDoor params={route.params} />;
+      case 'Friday': return <Friday />;
+      case 'Archive': return <Archive />;
+      case 'Events': return <Events />;
+      case 'Nearby': return <Nearby />;
+      case 'MushafLibrary': return <MushafLibrary />;
+      case 'PdfViewer': return <PdfViewer params={route.params} />;
+      case 'DeskClock': return <DeskClock />;
+      case 'ShareCards': return <ShareCards />;
+      case 'HifzReview': return <HifzReview />;
+      case 'Journal': return <Journal />;
+      case 'FocusMode': return <FocusMode />;
+      case 'MoreTools': return <MoreTools />;
       default: return <Home />;
     }
   };
@@ -54,7 +123,7 @@ function Shell() {
       {screen()}
       <View
         style={{
-          position: 'absolute', bottom: 0, left: 0, right: 0, flexDirection: 'row',
+          position: 'absolute', bottom: 0, left: 0, right: 0, flexDirection: isRTL(s.language) ? 'row-reverse' : 'row',
           backgroundColor: theme.deep, paddingTop: 8, paddingBottom: 22,
           borderTopWidth: 1, borderTopColor: theme.gold,
         }}>
@@ -64,7 +133,7 @@ function Shell() {
             <TouchableOpacity
               key={name}
               accessibilityRole="tab"
-              accessibilityLabel={name}
+              accessibilityLabel={t(s.language, name as StringKey)}
               accessibilityState={{ selected }}
               style={{ flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center' }}
               onPress={() => { setTab(name); go(name); }}>
@@ -79,7 +148,7 @@ function Shell() {
                 </Text>
               </View>
               <Text style={{ color: selected ? theme.gold : '#FFFFFF', fontSize: 11.5, fontWeight: '700', marginTop: 3 }}>
-                {name}
+                {t(s.language, name as StringKey)}
               </Text>
             </TouchableOpacity>
           );
@@ -89,6 +158,8 @@ function Shell() {
   );
 }
 export default function App() {
+  // Bundled Noto Naskh Arabic (SIL OFL 1.1) for vowelled text — ATH-01 lesson.
+  useFonts({ NotoNaskhArabic_400Regular, NotoNaskhArabic_700Bold });
   return (
     <AppProvider>
       <Shell />

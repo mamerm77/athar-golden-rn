@@ -50,11 +50,14 @@ export function Prayer() {
       </Card>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         <Tile label="Qibla" route="Qibla" />
+        <Tile label="Mosques" route="Mosques" />
+        <Tile label="Timetable" route="Timetable" />
+        <Tile label="Tools" route="Tools" />
         <Tile label="Fajr Alarm" route="Fajr" />
         <Tile label="Ramadan" route="Ramadan" />
         <Tile label="Tracker" route="Tracker" />
       </View>
-      <Muted>Nearby mosques and halal finder need a places data licence — not shipped as placeholders in navigation.</Muted>
+      <Muted>Nearby mosques: OpenStreetMap data (ODbL) via Overpass — see Mosques. Halal finder still needs a places licence.</Muted>
     </Screen>
   );
 }

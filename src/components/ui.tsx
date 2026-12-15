@@ -65,14 +65,15 @@ export const Muted = ({ children }: any) => {
   return <Text style={{ color: theme.muted, fontSize: 12.5, marginTop: 4, lineHeight: 17 }}>{children}</Text>;
 };
 /**
- * Vowelled Arabic. Font: system Arabic for now; bundle Noto Naskh Arabic before
- * release (ATH-01 lesson: Amiri-first renders cascading/detached marks).
+ * Vowelled Arabic in bundled Noto Naskh Arabic (SIL OFL 1.1; ATH-01 lesson:
+ * Amiri-first renders cascading/detached marks, Noto Naskh seats them upright).
+ * Font loaded in App.tsx; falls back to system Arabic until loaded.
  * Never letter-space or split per-letter — shaping must stay intact.
  */
 export const Ar = ({ children, size = 26 }: any) => {
   const { theme } = useApp();
   return (
-    <Text style={{ color: theme.text, fontSize: size, lineHeight: size * 2.1, textAlign: 'right', writingDirection: 'rtl' }}>
+    <Text style={{ color: theme.text, fontFamily: 'NotoNaskhArabic_400Regular', fontSize: size, lineHeight: size * 2.1, textAlign: 'right', writingDirection: 'rtl' }}>
       {children}
     </Text>
   );

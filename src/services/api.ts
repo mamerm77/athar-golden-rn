@@ -32,10 +32,10 @@ export function formatCountdown(inMinutes: number) {
   return h > 0 ? `in ${h}h ${m}m` : `in ${m}m`;
 }
 export type Ayah = { n: number; global: number; ar: string; en: string; audio: string };
-export async function fetchSurah(n: number): Promise<Ayah[]> {
+export async function fetchSurah(n: number, translationEdition = 'en.sahih', reciterEdition = 'ar.alafasy'): Promise<Ayah[]> {
   const [ar, en] = await Promise.all([
     fetch(`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`).then(r => r.json()),
-    fetch(`https://api.alquran.cloud/v1/surah/${n}/en.sahih`).then(r => r.json()),
+    fetch(`https://api.alquran.cloud/v1/surah/${n}/${translationEdition}`).then(r => r.json()),
   ]);
   if (!ar?.data?.ayahs) throw new Error('Surah request failed');
   return ar.data.ayahs.map((a: any, i: number) => ({
@@ -43,7 +43,7 @@ export async function fetchSurah(n: number): Promise<Ayah[]> {
     global: a.number,
     ar: a.text,
     en: en.data.ayahs[i]?.text ?? '',
-    audio: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${a.number}.mp3`,
+    audio: `https://cdn.islamic.network/quran/audio/128/${reciterEdition}/${a.number}.mp3`,
   }));
 }
 export async function fetchDailyAyah() {
