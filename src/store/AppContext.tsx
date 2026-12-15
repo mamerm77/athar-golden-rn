@@ -14,6 +14,14 @@ export type State = {
   language: 'en' | 'ar' | 'ur'; city: string; country: string; prayerMethod: number;
   readerFontSize: number; khatmahDays: number; khatmahStartPage: number;
   khatmahDoneOn: string; tasbihTotal: number;
+  // Phase 2: Books + Audio selections. Edition identifiers are AlQuran Cloud
+  // ids; tafsirSource is 'alquran:<id>' or 'qf:<id>' (Quran Foundation).
+  translationEdition: string; translationName: string;
+  tafsirSource: string; tafsirName: string;
+  reciterEdition: string; reciterName: string;
+  playlists: { id: string; name: string; items: string[] }[];
+  downloads: Record<string, string>; // 'surah:<edition>:<n>' -> local file uri
+  repeatAyah: number; // 1 = once; 0 = loop passage
 };
 const init: State = {
   themeId: 'golden', bookmarks: [], notes: {}, marks: {}, prayed: {},
@@ -23,6 +31,10 @@ const init: State = {
   mushafPositions: { hafs: 28, warsh: 18, fahd: 1, qaloon: 1, indopak: 1 }, journal: [],
   language: 'en', city: 'Dubai', country: 'United Arab Emirates', prayerMethod: 8,
   readerFontSize: 28, khatmahDays: 30, khatmahStartPage: 1, khatmahDoneOn: '', tasbihTotal: 0,
+  translationEdition: 'en.sahih', translationName: 'Saheeh International',
+  tafsirSource: 'qf:169', tafsirName: 'Ibn Kathir (Abridged)',
+  reciterEdition: 'ar.alafasy', reciterName: 'Mishary Rashid Alafasy',
+  playlists: [], downloads: {}, repeatAyah: 1,
 };
 type CtxValue = {
   s: State; update: (p: Partial<State>) => void; theme: ThemePack;

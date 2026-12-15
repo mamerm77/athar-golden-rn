@@ -23,19 +23,19 @@ Status key: **done** = works in this build · **partial** = real but incomplete 
 | Mushaf page reader (King Fahd pages, line-by-line) | licensed | `Quran.tsx Mushaf` — editions/positions real, sample text only. Needs King Fahd Complex / publisher page-image licence, then page pack + thumbnail scrubber |
 | Riwayat: Hafs / Warsh / Qaloon (+Fahd, Indo-Pak) | partial | Edition switcher + per-edition page position persist; text/images per riwayah need licensed packs (Warsh/Qaloon text must never be Hafs) |
 | Flowing text reader, 114 surahs | done | `Reader` — Uthmani via AlQuran Cloud, search, resume position. Offline pack still needed |
-| Translation alongside (70+ in Golden) | partial | 1 wired (Saheeh International). Catalogue of 70+ = licensed |
-| Tafsir (60+ books) | licensed | Placeholder label in reader. Licence tafsir corpus (e.g. via Quran Encyclopedia terms) + offline packs |
-| Word meanings / i'rab / morphology / rhetoric / asbab | placeholder | Not in nav. Needs linguistics dataset licence |
+| Translation alongside (70+ in Golden) | partial | Phase 2: 124 translation editions live via AlQuran Cloud, selectable in Books → Translations and used in reader (streamed, translator credited; not bundled). Golden 160 needs per-title licences/offline packs |
+| Tafsir (60+ books) | partial | Phase 2: 20 Quran Foundation + 6 AlQuran Cloud tafsirs live per-ayah in Ayah details, selectable in Books → Tafsir. Golden 82 needs per-title licences + offline packs |
+| Word meanings / i'rab / morphology / rhetoric / asbab | partial | Phase 2: word-by-word Arabic/transliteration/meaning live via Quran Foundation in Ayah details. Grammar/morphology/rhetoric/asbab = labelled placeholder in Books → Linguistics, needs licensed dataset |
 | Mutashabihat (similar verses) | placeholder | Needs dataset; hifz marks exist as foundation |
 | Tajweed colour text, enlarged mode | partial | Font size A−/A+ done; tajweed colour layer needs tajweed-annotated text licence |
 | Topic colours | placeholder | Needs sourced topic tagging |
 | Night mode / page colours | partial | 16 design packs incl. dark (`themes.ts`), persisted; true-night reader tokens from blueprint §2.8 not yet a dedicated mode |
 | Bookmarks + notes, iCloud sync | partial | Bookmarks persist on-device; notes field in store, no UI; sync needs backend/iCloud entitlement (dev build) |
 | Search (surah / text / topics) | partial | Surah name/number search done; full-text ayah search needs offline corpus + FTS |
-| Audio: 200+ reciters, stream/download | partial | 1 reciter wired (Alafasy per-ayah, auto-advance, play/stop). 200+ = licensed catalogue + download manager |
-| Verse sync highlight + repeat ayah/passage/hizb/juz | partial | Playing ayah highlighted, auto-advance; repeat ranges not yet |
-| Playlists / reading lists | partial | Ayah playlist saved from reader; no playlist player screen yet |
-| Share ayah image/text/video | placeholder | Needs share studio (original design) + native share; video generation later |
+| Audio: 200+ reciters, stream/download | partial | Phase 2: 190 audio editions live (32 verse-by-verse + 152 full-surah + 6 translated), categories Murattal/Mujawwad/Learning/Translated where metadata verifies, selectable reciter, full-surah stream + real MP3 download to device. Recordings streamed/credited, never bundled; 200+ offline catalogue needs per-reciter rights |
+| Verse sync highlight + repeat ayah/passage/hizb/juz | partial | Playing ayah highlighted, auto-advance; Phase 2 repeat ayah ×3/×5 and loop passage in reader. Hizb/juz repeat ranges not yet |
+| Playlists / reading lists | done | Phase 2: create/delete playlists, add ayahs from reader, remove items, sequential playlist player with selected reciter, persisted |
+| Share ayah image/text/video | partial | Phase 2: share ayah as text (native sheet) and as original gold-frame image card (view capture + native share) from Ayah details. Verse-to-video = labelled placeholder (rendering + audio-export rights) |
 | Prayer times + adhan notifications | partial | Live Aladhan times, next-prayer countdown, Hijri, city/method settings. Adhan notifications need expo-notifications scheduling + device test; offline calculation (adhan lib) recommended |
 | Monthly timetable printable/shareable | placeholder | Generate from timings once offline calc lands |
 | Qibla compass | done* | Live location bearing + magnetometer heading (`Prayer.tsx Qibla`). *Needs real-device calibration test; web/simulator shows bearing only |
@@ -54,11 +54,11 @@ Status key: **done** = works in this build · **partial** = real but incomplete 
 | Widgets / Watch / TV / Spotlight | placeholder | Native targets — require Expo dev build / config plugins, not Expo Go |
 | 27 languages | partial | EN/AR/UR preference saved; UI is English in MVP. Translation packs = content phase |
 | Free, no ads | done | No ads, no tracking, guest-first, on-device storage |
-| Books library (tafsir 82 / translations 160 in-app) | licensed | `Catalogue` shows honest wired-vs-target counts |
+| Books library (tafsir 82 / translations 160 in-app) | partial | Phase 2: Books screen in Quran tab — Quran editions / Tafsir / Translations / Hadith / Linguistics with live counts (124 translations, 26 tafsirs), search, selection wired to reader. Hadith collections + Golden-scale counts = licensed |
 | Notifications hadith feed | placeholder | Needs corpus + notification scheduling |
 | Fajr alarm | placeholder | Design screen only, honestly labelled; scheduling + device test next |
 
-**Counts (36 rows): done 6 · partial 19 · placeholder 7 · licensed 4.**
+**Counts (38 rows): done 7 · partial 21 · placeholder 8 · licensed 2.** (Phase 2 delta: tafsir, word-by-word, share, Books moved to partial; playlists done.)
 (Partial rows are mostly one licensed corpus or one scheduling/device pass
 away from done; nothing is presented as finished that is not.)
 
@@ -98,10 +98,11 @@ away from done; nothing is presented as finished that is not.)
 4. **Reciters 200+** — per-reciter/recording rights; streaming vs download terms.
 5. **Hisn al-Muslim full corpus, hadith collections, 99 Names meanings,
    Rabbana 40, adhkar audio, adhan recordings** — proofread, sourced editions.
-6. **Fonts** — bundle **Noto Naskh Arabic** for vowelled text (ATH-01 lesson:
-   Amiri/Amiri Quran render cascading with detached-looking marks; Noto Naskh
-   seats marks upright like Tayiba). Amiri may stay as a user option, never
-   first. Check font licences (OFL) and Arabic shaping on device at max size.
+6. **Fonts** — DONE Phase 2: **Noto Naskh Arabic** bundled via
+   `@expo-google-fonts/noto-naskh-arabic` (SIL OFL 1.1, verified in package
+   LICENSE_FONT) and wired to all vowelled Arabic (`Ar` component, word-by-word).
+   ATH-01 lesson: Amiri-first renders cascading/detached marks. Arabic shaping
+   at max size still needs a real-device check.
 7. **Places/maps** for mosques + Qibla map; **curriculum** for Qaida/kids;
    **scholarly review** sign-off for all sacred content and calculators.
 
@@ -116,3 +117,17 @@ away from done; nothing is presented as finished that is not.)
   surah + Alafasy audio CDN return 200.
 - Not verified: real iPhone/Android device (Expo Go), compass calibration,
   audio background behaviour, Arabic shaping at large sizes, notifications.
+
+## Phase 2 verification (2026-12-15)
+
+- Live APIs: AlQuran Cloud editions 200 (331 total; 124 translation, 6 tafsir,
+  190 audio), audio CDN per-ayah + full-surah MP3 HEAD 200; Quran.com v4
+  translations 126, tafsirs 20, recitations 12, word-by-word 1:1, tafsir
+  by-ayah — all 200. Terms checked: AlQuran Cloud free API/CDN, Quran text
+  free unmodified with credit, translations/recitations credited and not
+  bundled; Quran Foundation display-in-app, no redistribution, cache ≤1 week
+  (catalogue cache capped at 6 days).
+- `tsc --noEmit` pass. `expo export` web + Android bundled; Noto Naskh Arabic
+  TTFs present in export assets.
+- Not verified: real device (Expo Go) — image-card capture/share sheet,
+  MP3 download + offline playback, playlist queue, Arabic shaping at max size.

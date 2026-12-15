@@ -27,10 +27,18 @@ npm run typecheck   # tsc --noEmit — passing
 
 - Home: live next prayer + countdown + Hijri (Aladhan), continue reading,
   today's khatmah wird, due-now azkar, daily ayah.
-- Quran: 114-surah search, flowing reader (Uthmani + Saheeh International +
-  Alafasy per-ayah audio with auto-advance), bookmarks, playlist, hifz
-  marking, hide-verses, Arabic font size. Mushaf editions switcher with
-  per-edition page position (page images need a licence — labelled).
+- Quran: 114-surah search, flowing reader (Uthmani + selectable translation +
+  selectable reciter per-ayah audio, auto-advance, repeat ayah/passage),
+  bookmarks, hifz marking, hide-verses, Arabic font size in bundled
+  Noto Naskh Arabic (OFL). Mushaf editions switcher with per-edition page
+  position (page images need a licence — labelled).
+- Books (Quran tab): live library — Quran editions, 26 tafsirs, 124
+  translations (AlQuran Cloud + Quran Foundation, licence labelled), Hadith
+  and Linguistics sections with honest placeholders.
+- Audio (Quran tab): 190 reciter editions by category, full-surah streaming
+  and MP3 download to device, playlists (create/add/remove/play).
+- Ayah details: translation, tafsir, word-by-word meanings, share as text or
+  gold-frame image card.
 - Dhikr: azkar seed sets with sourced items, tap counter with undo/completion
   and haptics, tasbih with targets and lifetime totals, 99 Names search,
   seed hadith with grading, personal duas/loved ones/custom azkar.
@@ -43,8 +51,9 @@ npm run typecheck   # tsc --noEmit — passing
 
 ## Honest placeholders (labelled in-app)
 
-Mushaf page images, tafsir/translations/reciters catalogues, full Hisn corpus,
-Fajr alarm scheduling, Ramadan hub, widgets/Watch, mosques/halal data,
-Qaida/kids curriculum. Sacred content must be licensed/proofread and
-scholarly-reviewed before release. Bundle Noto Naskh Arabic for vowelled text
-before release (see PARITY.md).
+Mushaf page images, Golden-scale catalogues (82 tafsir / 160 translations /
+200+ reciters offline), hadith collections, grammar/morphology/rhetoric,
+mutashabihat, verse-to-video, full Hisn corpus, Fajr alarm scheduling,
+Ramadan hub, widgets/Watch, mosques/halal data, Qaida/kids curriculum.
+Sacred content must be licensed/proofread and scholarly-reviewed before
+release (see PARITY.md).

@@ -3,7 +3,9 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider, useApp } from './src/store/AppContext';
 import Home from './src/screens/Home';
-import { Quran, Reader, Mushaf, Deck, Catalogue } from './src/screens/Quran';
+import { Quran, Reader, Mushaf, Deck } from './src/screens/Quran';
+import { Books, AudioCatalogue, Playlists, AyahDetail } from './src/screens/Library';
+import { useFonts, NotoNaskhArabic_400Regular, NotoNaskhArabic_700Bold } from '@expo-google-fonts/noto-naskh-arabic';
 import { Dhikr, AzkarSet, Tasbih, Rabbana, Names, Hadith, Personal } from './src/screens/Dhikr';
 import { Prayer, Qibla, Fajr, Ramadan } from './src/screens/Prayer';
 import { Me, Tracker, Khatmah, Zakat, Calm, Foundations, Sadaqa, Settings } from './src/screens/Me';
@@ -22,7 +24,11 @@ function Shell() {
       case 'Reader': return <Reader params={route.params} />;
       case 'Mushaf': return <Mushaf />;
       case 'Deck': return <Deck />;
-      case 'Catalogue': return <Catalogue />;
+      case 'Books':
+      case 'Catalogue': return <Books />; // canonical home: Quran tab
+      case 'Audio': return <AudioCatalogue />;
+      case 'Playlists': return <Playlists />;
+      case 'AyahDetail': return <AyahDetail params={route.params} />;
       case 'Dhikr': return <Dhikr />;
       case 'AzkarSet': return <AzkarSet params={route.params} />;
       case 'Tasbih': return <Tasbih />;
@@ -89,6 +95,8 @@ function Shell() {
   );
 }
 export default function App() {
+  // Bundled Noto Naskh Arabic (SIL OFL 1.1) for vowelled text — ATH-01 lesson.
+  useFonts({ NotoNaskhArabic_400Regular, NotoNaskhArabic_700Bold });
   return (
     <AppProvider>
       <Shell />

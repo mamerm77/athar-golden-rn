@@ -1,18 +1,23 @@
 {
   "dependencies": {
+    "@expo-google-fonts/noto-naskh-arabic": "0.4.5",
     "@expo/metro-runtime": "~4.0.1",
     "@react-native-async-storage/async-storage": "1.24.0",
     "expo": "~52.0.0",
     "expo-asset": "~11.0.5",
     "expo-av": "~15.0.0",
+    "expo-file-system": "18.0.12",
+    "expo-font": "13.0.4",
     "expo-haptics": "~14.0.1",
     "expo-location": "~18.0.0",
     "expo-notifications": "~0.29.0",
     "expo-sensors": "~14.0.2",
+    "expo-sharing": "13.0.1",
     "expo-status-bar": "~2.0.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-native": "0.76.5",
+    "react-native-view-shot": "4.0.3",
     "react-native-web": "~0.19.13"
   },
   "devDependencies": {
