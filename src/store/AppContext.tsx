@@ -47,6 +47,8 @@ export type State = {
   readingSync: { updatedAt: number; surah: number; ayah: number; page: number } | null;
   fastingLog: Record<string, boolean>; pathwayDone: string[]; // Phase 7 Tayiba
   favMushafs: number[]; lastMushaf: number; prefTranslationMushaf: string;
+  downloadedTranslations: Record<number, { uri: string; sizeMB: number; at: number }>;
+  mistakeLog: string[]; simpleMode: boolean; // Phase 8
 };
 const init: State = {
   themeId: 'golden', bookmarks: [], notes: {}, marks: {}, prayed: {},
@@ -64,7 +66,7 @@ const init: State = {
   notif: { adhan: false, khatmah: false, hour: 6, minute: 0 },
   qaidaDone: [], kidsStars: 0, hajjCheck: {}, tawafCount: 0, saiCount: 0, favHadith: [],
   mushafPage: 0, mushafBg: 'cream', mushafNight: false, mushafTajweed: false,
-  mushafMode: 'page', readingSync: null, fastingLog: {}, pathwayDone: [], favMushafs: [], lastMushaf: 0, prefTranslationMushaf: '',
+  mushafMode: 'page', readingSync: null, fastingLog: {}, pathwayDone: [], favMushafs: [], lastMushaf: 0, prefTranslationMushaf: '', downloadedTranslations: {}, mistakeLog: [], simpleMode: false,
 };
 export const todayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

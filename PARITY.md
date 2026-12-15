@@ -214,3 +214,22 @@ selectable as preferred translation edition (persisted), distinguished
 from ayah-by-ayah text translations. Registry: Mushaf Warsh/Qaloon/
 Indo-Pak remain Partial (PDF editions now reachable; licensed text/page
 data still pending), E-library Partial.
+Mushaf Library design (Amer, supersedes stream-all): 25 Arabic editions
+included by default, read immediately (streamed/cached, labelled);
+26 translation books NOT included — ADD (+) shows Download with size;
+only on Download does the book download into the app (progress, cancel,
+delete, persisted, storage-used list), then offline-readable and
+selectable as translation. Undownloaded translations not readable/
+selectable (viewer redirects to library).
+
+## Phase 8 — next feasible tranche (2026-12-15)
+Desk clock/Prayer Focus + prayer end times, share cards (greeting/wird/
+gift booklet text; counts hidden), hifz spaced review + manual mistake
+log + tadabbur prompt, private journal/dua wall/pray-for-someone,
+focus timer, simple mode, voice search (web speech where available,
+labelled), error-report share, missed-rakah outline (review pending),
+moments duas via Hisn, reading reminders via notification settings,
+scroll-to-read via Mushaf scroll mode, transliteration via ayah detail.
+Registry after Phase 8: see Directory counts (Planned reduced; gated and
+refused unchanged). Remaining: licensed corpora/editions, accounts/sync,
+native shell (R+3), gated AI/community/live (R+4), device proof.
