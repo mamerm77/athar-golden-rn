@@ -140,6 +140,7 @@ export default function Home() {
         <Tile label="More" route="MoreTools" />
         {!s.simpleMode && <Tile label="Family & More" route="Phase9" />}
         {!s.simpleMode && <Tile label="Plan Phase 10" route="Phase10" />}
+        {!s.simpleMode && <Tile label="Phase 12 Deepened" route="Phase12" />}
         <Tile label="Masjid Mode" route="MasjidMode" />
         <Tile label="Me" route="Me" />
       </View>

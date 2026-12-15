@@ -21,6 +21,7 @@ import { MushafLibrary, PdfViewer } from './src/screens/MushafLibrary';
 import { DeskClock, ShareCards, HifzReview, Journal, FocusMode, MoreTools } from './src/screens/Phase8';
 import { Phase9Hub, FamilyCircle, Schools, RootGalaxy, TafsirLibrary, TasbihNotes, TimetablePdf, MasjidMode, LegacyLetters, TouchCloth, SharePrivacy } from './src/screens/Phase9';
 import { Phase10Hub, TopicColours, GroupKhatmah, MajlisQR, VisualQuran, LanguageDepth, WidgetDesigner, GiftPool, CalmSounds, CarTv } from './src/screens/Phase10';
+import { Phase12Hub } from './src/screens/Phase12';
 
 // Blueprint §3.1: five tabs, forever. Designs lives in Me → Look & Feel;
 // the Feature Index is an internal QA route, never shipped navigation.
@@ -93,7 +94,7 @@ function Shell() {
       case 'Sadaqa': return <Sadaqa />;
       case 'Settings': return <Settings />;
       case 'Learn': return <Learn />;
-      case 'Qaida': return <Qaida />;
+      case 'Qaida': return <Qaida params={route.params} />;
       case 'QaidaLesson': return <QaidaLesson params={route.params} />;
       case 'Kids': return <Kids />;
       case 'Hajj': return <Hajj />;
@@ -137,6 +138,7 @@ function Shell() {
       case 'GiftPool': return <GiftPool />;
       case 'CalmSounds': return <CalmSounds />;
       case 'CarTv': return <CarTv />;
+      case 'Phase12': return <Phase12Hub />;
       default: return <Home />;
     }
   };

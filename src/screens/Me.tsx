@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Share, Text, TextInput, View } from 'react-native';
 import { Screen, Card, H, P, Muted, Btn, Row, Tile } from '../components/ui';
 import { useApp, todayKey } from '../store/AppContext';
@@ -129,14 +129,71 @@ export function Zakat() {
 }
 
 export function Calm() {
+  const { s, update, go } = useApp();
+  const PATTERNS: Record<string, { phases: [string, number][]; note: string }> = {
+    'Box 4-4-4-4': { phases: [['Breathe in', 4], ['Hold', 4], ['Breathe out', 4], ['Rest', 4]], note: 'Steady square breathing.' },
+    'Calm 4-4-6': { phases: [['Breathe in', 4], ['Hold', 4], ['Breathe out slowly', 6]], note: 'Longer out-breath to settle.' },
+    'Sleep 4-7-8': { phases: [['Breathe in', 4], ['Hold', 7], ['Breathe out', 8]], note: 'Slow wind-down before sleep azkar.' },
+    'Gentle 5-5': { phases: [['Breathe in', 5], ['Breathe out', 5]], note: 'Simple even breathing.' },
+  };
+  const [pattern, setPattern] = useState('Calm 4-4-6');
+  const [running, setRunning] = useState(false);
+  const [phaseIdx, setPhaseIdx] = useState(0);
+  const [left, setLeft] = useState(0);
+  const [cycles, setCycles] = useState(0);
+  const timer = useRef<any>(null);
+  const phases = PATTERNS[pattern].phases;
+  const stop = (logIt: boolean) => {
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null; setRunning(false);
+    if (logIt && cycles > 0) update({ calmLog: [`${todayKey()} ${pattern} ×${cycles}`, ...(s.calmLog || [])].slice(0, 30) });
+  };
+  useEffect(() => () => { if (timer.current) clearInterval(timer.current); }, []);
+  const start = () => {
+    stop(false); setCycles(0); setPhaseIdx(0); setLeft(phases[0][1]); setRunning(true);
+    let idx = 0, remain = phases[0][1], doneCycles = 0;
+    timer.current = setInterval(() => {
+      remain -= 1;
+      if (remain <= 0) {
+        idx += 1;
+        if (idx >= phases.length) { idx = 0; doneCycles += 1; setCycles(doneCycles); }
+        remain = phases[idx][1]; setPhaseIdx(idx);
+      }
+      setLeft(remain);
+    }, 1000);
+  };
   return (
-    <Screen title="Calm" sub="Breathing, sleep and grief — with mercy">
-      {CALM.map(c => (
-        <Card key={c}>
-          <H>{c}</H>
-          <Muted>Licensed audio placeholder</Muted>
-        </Card>
-      ))}
+    <Screen title="Calm" sub="Breathing, sleep and grief — with mercy · no licensed audio claimed">
+      <Row>{Object.keys(PATTERNS).map(k => <Btn key={k} ghost={pattern !== k} label={k} onPress={() => { stop(false); setPattern(k); }} />)}</Row>
+      <Card>
+        <H>{running ? phases[phaseIdx][0] : pattern}</H>
+        <P style={{ fontSize: 44, fontWeight: '800', textAlign: 'center' }}>{running ? left : '·'}</P>
+        <P>{PATTERNS[pattern].note} Cycles this session: {cycles}</P>
+        <Row>
+          {!running ? <Btn label="Start breathing" onPress={start} /> : <Btn label="Stop & log session" onPress={() => stop(true)} />}
+          <Btn ghost label="Sleep azkar" onPress={() => go('AzkarSet', { id: 'sleep' })} />
+          <Btn ghost label="Morning/evening azkar" onPress={() => go('Athkar')} />
+        </Row>
+        <Muted>General wellbeing breathing only — not a religious ruling and not medical advice. Stop if dizzy. Ney/oud/rain recordings need a verified licence (Calm Sounds preference only).</Muted>
+      </Card>
+      <Card>
+        <H>Sleep wind-down</H>
+        <P>Dim lights, Al-Mulk (67), before-sleeping azkar, then the Sleep 4-7-8 pattern above.</P>
+        <Row>
+          <Btn ghost label="Read Al-Mulk (67)" onPress={() => go('Reader', { surah: 67 })} />
+          <Btn ghost label="Friday & nightly rhythm" onPress={() => go('Friday')} />
+        </Row>
+      </Card>
+      <Card>
+        <H>Anxiety & grief</H>
+        <P>Duas for anxiety, grief and debt are in Hisn al-Muslim (Athkar → Moments). Write privately in the Journal; pray for someone by name in My Duas. No streaks, no scores.</P>
+        <Row>
+          <Btn ghost label="Athkar moments" onPress={() => go('Athkar')} />
+          <Btn ghost label="Journal" onPress={() => go('Journal')} />
+          <Btn ghost label="My Duas" onPress={() => go('Personal')} />
+        </Row>
+      </Card>
+      {!!(s.calmLog || []).length && <Card><H>Recent sessions</H>{s.calmLog.slice(0, 7).map((x, i) => <P key={i}>{x}</P>)}</Card>}
     </Screen>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Share } from 'react-native';
 import { Audio } from 'expo-av';
 import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row } from '../components/ui';
 import { SURAHS } from '../data/surahs';
@@ -81,6 +81,8 @@ export function Reader({ params }: any) {
   const [noteKey, setNoteKey] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
   const [playing, setPlaying] = useState<number | null>(null);
+  const [focusIdx, setFocusIdx] = useState(0);
+  const [showTools, setShowTools] = useState(false);
   const soundRef = useRef<Audio.Sound | null>(null);
   const ayahsRef = useRef<Ayah[]>([]);
   ayahsRef.current = ayahs;
@@ -153,6 +155,29 @@ export function Reader({ params }: any) {
         ))}
         <Btn ghost={s.repeatAyah !== 0} label="Loop passage" onPress={() => update({ repeatAyah: 0 })} />
       </Row>
+      <Row>
+        {([['ayah', 'Ayah cards'], ['flowing', 'Flowing'], ['focus', 'Focus one']] as const).map(([m, label]) => (
+          <Btn key={m} ghost={s.readerMode !== m} label={label} onPress={() => update({ readerMode: m })} />
+        ))}
+        <Btn ghost label={s.showTranslation ? 'Hide translation' : 'Show translation'} onPress={() => update({ showTranslation: !s.showTranslation })} />
+        <Btn ghost label="Customise toolbar" onPress={() => setShowTools(!showTools)} />
+      </Row>
+      {showTools && (
+        <Card>
+          <H>Reader toolbar — choose ayah actions</H>
+          <Row>
+            {([['play', 'Play ayah'], ['bookmark', 'Bookmark'], ['details', 'Details'], ['note', 'Note'], ['playlist', 'Playlist']] as const).map(([k, label]) => {
+              const on = (s.readerToolbar || []).includes(k);
+              return <Btn key={k} ghost={!on} label={`${on ? '✓ ' : ''}${label}`} onPress={() => update({ readerToolbar: on ? s.readerToolbar.filter(x => x !== k) : [...(s.readerToolbar || []), k] })} />;
+            })}
+          </Row>
+          <Row>
+            <Muted>Line height:</Muted>
+            {[1.8, 2.1, 2.5].map(v => <Btn key={v} ghost={s.readerLineHeight !== v} label={String(v)} onPress={() => update({ readerLineHeight: v })} />)}
+          </Row>
+          <Muted>Saved on this device. Visual look: {s.visualMode} (Visual Quran) — applied below.</Muted>
+        </Card>
+      )}
       {state === 'loading' && <P>Loading surah…</P>}
       {state === 'error' && (
         <Card>
@@ -160,27 +185,37 @@ export function Reader({ params }: any) {
           <P>Check your connection and try again. Offline Quran packs are on the roadmap (see PARITY.md).</P>
         </Card>
       )}
-      {ayahs.map((a, i) => {
+      {s.readerMode === 'flowing' && ayahs.length > 0 && (
+        <ScriptureCard style={s.visualMode === 'night' ? { backgroundColor: '#101820' } : undefined}>
+          <Ar size={s.readerFontSize + (s.visualMode === 'large' ? 6 : 0)} lh={s.readerLineHeight}
+            style={s.visualMode === 'night' ? { color: '#F3E9CF' } : undefined}>
+            {ayahs.map(a => `${hide && !peek.includes(`${n}:${a.n}`) ? '••••••' : a.ar} ﴿${a.n}﴾`).join(' ')}
+          </Ar>
+          <Muted>Flowing mode — continuous text with ayah markers. Tap Ayah cards for per-ayah actions, notes and hifz marks.</Muted>
+        </ScriptureCard>
+      )}
+      {(s.readerMode === 'focus' ? ayahs.slice(focusIdx, focusIdx + 1) : s.readerMode === 'flowing' ? [] : ayahs).map((a) => {
+        const i = ayahs.indexOf(a);
         const key = `${n}:${a.n}`;
         const m = s.marks[key];
         const isPlaying = playing === a.n;
         return (
-          <ScriptureCard key={a.n} style={isPlaying ? { borderWidth: 2 } : undefined}>
+          <ScriptureCard key={a.n} style={[isPlaying ? { borderWidth: 2 } : undefined, s.visualMode === 'night' ? { backgroundColor: '#101820' } : undefined]}>
             <TouchableOpacity onPress={() => hide ? setPeek(peek.includes(key) ? peek.filter(k => k !== key) : [...peek, key]) : mark(key)}
               accessibilityRole="button" accessibilityLabel={hide ? `Ayah ${a.n} hidden. Tap to ${peek.includes(key) ? 'hide again' : 'peek'}` : `Ayah ${a.n}. Tap to mark hifz`}>
-              <Ar size={s.readerFontSize}>
+              <Ar size={s.readerFontSize + (s.visualMode === 'large' ? 6 : 0)} lh={s.readerLineHeight} style={s.visualMode === 'night' ? { color: '#F3E9CF' } : undefined}>
                 {hide && !peek.includes(key) ? '••••••••••' : a.ar} <Text style={{ color: theme.accent, fontSize: 18 }}>﴿{a.n}﴾</Text>
               </Ar>
             </TouchableOpacity>
             {hide && <Muted>{peek.includes(key) ? 'Peeking — tap Arabic to hide again.' : 'Hidden for hifz — tap Arabic to peek at this ayah only.'}</Muted>}
-            <P>{a.en}</P>
+            {s.showTranslation && s.visualMode !== 'minimal' && <P>{a.en}</P>}
             <Muted>
               {m === 'known' ? 'Known · ' : m === 'needs' ? 'Needs work · ' : 'Tap Arabic to mark hifz · '}
               Tafsir: {s.tafsirName} (Details)
             </Muted>
             <Row>
-              <Btn ghost label={isPlaying ? 'Playing…' : 'Play ayah'} onPress={() => playFrom(i)} />
-              <Btn
+              {(s.readerToolbar || []).includes('play') && <Btn ghost label={isPlaying ? 'Playing…' : 'Play ayah'} onPress={() => playFrom(i)} />}
+{(s.readerToolbar || []).includes('bookmark') && <Btn
                 ghost
                 label={s.bookmarks.includes(key) ? 'Bookmarked' : 'Bookmark'}
                 onPress={() =>
@@ -191,17 +226,17 @@ export function Reader({ params }: any) {
                     lastRead: `${SURAHS[n - 1].name} ${key}`, lastReadSurah: n, lastReadAyah: a.n,
                   })
                 }
-              />
-              <Btn ghost label="Details" onPress={() => go('AyahDetail', { surah: n, ayah: a.n, ar: a.ar, en: a.en })} />
-              <Btn
+              />}
+              {(s.readerToolbar || []).includes('details') && <Btn ghost label="Details" onPress={() => go('AyahDetail', { surah: n, ayah: a.n, ar: a.ar, en: a.en })} />}
+{(s.readerToolbar || []).includes('note') && <Btn
                 ghost
                 label={s.notes[key] ? 'Edit note' : 'Add note'}
                 onPress={() => {
                   if (noteKey === key) setNoteKey(null);
                   else { setNoteKey(key); setNoteDraft(s.notes[key] || ''); }
                 }}
-              />
-              <Btn
+              />}
+{(s.readerToolbar || []).includes('playlist') && <Btn
                 ghost
                 label={s.playlist.includes(key) ? 'In playlist' : '+ Playlist'}
                 onPress={() => {
@@ -212,7 +247,7 @@ export function Reader({ params }: any) {
                     : [{ id: 'default', name: 'My playlist', items }];
                   update({ playlist: items, playlists: lists });
                 }}
-              />
+              />}
             </Row>
             {!!s.notes[key] && noteKey !== key && <Muted>Note: {s.notes[key]}</Muted>}
             {noteKey === key && (
@@ -247,6 +282,13 @@ export function Reader({ params }: any) {
           </ScriptureCard>
         );
       })}
+      {s.readerMode === 'focus' && ayahs.length > 0 && (
+        <Row>
+          <Btn ghost label="‹ Previous ayah" onPress={() => setFocusIdx(Math.max(0, focusIdx - 1))} />
+          <P>{Math.min(focusIdx + 1, ayahs.length)} of {ayahs.length}</P>
+          <Btn ghost label="Next ayah ›" onPress={() => setFocusIdx(Math.min(ayahs.length - 1, focusIdx + 1))} />
+        </Row>
+      )}
     </Screen>
   );
 }
@@ -254,26 +296,54 @@ export function Reader({ params }: any) {
 // Mushaf page reader lives in ./Mushaf.tsx (real 604-page Hafs Madani reader).
 
 export function Deck() {
+  const { s, update, go } = useApp();
   const [i, setI] = useState(0);
   const [flip, setFlip] = useState(false);
-  const cards = [
-    { ar: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا', en: 'Indeed, with hardship comes ease.', ref: '94:6' },
-    { ar: 'فَاذْكُرُونِي أَذْكُرْكُمْ', en: 'So remember Me; I will remember you.', ref: '2:152' },
-    { ar: 'وَقُل رَّبِّ زِدْنِي عِلْمًا', en: 'My Lord, increase me in knowledge.', ref: '20:114' },
-  ];
-  const c = cards[i % cards.length];
+  const [card, setCard] = useState<any>(null);
+  const [err, setErr] = useState('');
+  // Ayah for my heart: mood -> ayah references only; text fetched live from
+  // AlQuran Cloud (Uthmani + Saheeh International), never typed from memory.
+  const MOODS: Record<string, string[]> = {
+    Hardship: ['94:6', '2:286', '65:3', '94:5'],
+    Gratitude: ['14:7', '55:13', '2:152'],
+    Knowledge: ['20:114', '96:1', '39:9'],
+    Patience: ['2:153', '3:200', '39:10'],
+    Hope: ['39:53', '12:87', '65:2'],
+    Anxiety: ['13:28', '2:286', '3:173'],
+  };
+  const mood = MOODS[s.deckMood] ? s.deckMood : 'Hardship';
+  const refs = MOODS[mood];
+  const ref = refs[i % refs.length];
+  useEffect(() => {
+    let alive = true; setCard(null); setErr('');
+    Promise.all([
+      fetch(`https://api.alquran.cloud/v1/ayah/${ref}/quran-uthmani`).then(r => r.json()),
+      fetch(`https://api.alquran.cloud/v1/ayah/${ref}/en.sahih`).then(r => r.json()),
+    ]).then(([ar, en]) => { if (alive) setCard({ ar: ar.data.text, en: en.data.text, name: ar.data.surah.englishName }); })
+      .catch(() => { if (alive) setErr('Could not load this ayah — check your connection. Nothing is shown from memory.'); });
+    return () => { alive = false; };
+  }, [ref]);
+  const fav = (s.deckFav || []).includes(ref);
   return (
-    <Screen title="Ayah Deck" sub="One ayah at a time · no streaks">
+    <Screen title="Ayah Deck — for my heart" sub="Choose a state of heart · one ayah at a time · no streaks">
+      <Row>
+        {Object.keys(MOODS).map(m => (
+          <Btn key={m} ghost={mood !== m} label={m} onPress={() => { update({ deckMood: m }); setI(0); setFlip(false); }} />
+        ))}
+      </Row>
       <ScriptureCard style={{ minHeight: 300, justifyContent: 'center' }}>
-        <Ar size={34}>{c.ar}</Ar>
-        {flip && (<><P>{c.en}</P><Muted>{c.ref} · tafseer: licensed catalogue needed</Muted></>)}
+        {card ? <Ar size={34}>{card.ar}</Ar> : <P>{err || 'Loading ayah…'}</P>}
+        {flip && card && (<><P>{card.en}</P><Muted>{card.name} {ref} · Saheeh International via AlQuran Cloud</Muted></>)}
       </ScriptureCard>
       <Row>
         <Btn label="Flip" onPress={() => setFlip(!flip)} />
         <Btn ghost label="Next card" onPress={() => { setI(i + 1); setFlip(false); }} />
+        <Btn ghost label={fav ? 'Saved ✓' : 'Save'} onPress={() => update({ deckFav: fav ? s.deckFav.filter(x => x !== ref) : [...(s.deckFav || []), ref] })} />
+        <Btn ghost label="Open in reader" onPress={() => go('Reader', { surah: Number(ref.split(':')[0]) })} />
+        {!!card && <Btn ghost label="Share" onPress={() => Share.share({ message: `${card.ar}\n\n${card.en}\n\n— ${card.name} ${ref} · Saheeh International via Quran Tayiba` }).catch(() => {})} />}
       </Row>
-      <Muted>Seed deck of 3 — full deck draws from the reader corpus once offline packs land.</Muted>
+      {!!(s.deckFav || []).length && <Muted>Saved for your heart: {s.deckFav.join(' · ')}</Muted>}
+      <Muted>References are curated by theme; wording is fetched live and credited. This is a reading aid, not a ruling or therapy.</Muted>
     </Screen>
   );
 }
-

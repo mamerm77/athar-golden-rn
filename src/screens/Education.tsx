@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, Platform, Share, TextInput } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system';
 import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row, Tile, Badge } from '../components/ui';
@@ -49,8 +49,19 @@ export const QAIDA: Lesson[] = [
 
 export function Learn() {
   const { s, go } = useApp();
+  const pathwaysDone = (s.pathwayDone || []).length;
   return (
-    <Screen title="Learn" sub="Qaida, kids and Hajj & Umrah — original Athar lessons, teacher review before release">
+    <Screen title="Academy — Learn" sub="Qaida, kids, pathways and Hajj & Umrah — original Athar lessons, teacher review before release">
+      <Card>
+        <H>Your progress (private, on this device)</H>
+        <P>Qaida {s.qaidaDone.length}/{QAIDA.length} lessons · practice {s.qaidaPractice?.correct || 0}/{s.qaidaPractice?.total || 0} correct · Kids {s.kidsStars} stars · Pathways {pathwaysDone} steps done</P>
+        <Muted>Credited only on real completion and correct answers — opening a screen earns nothing.</Muted>
+        <Row>
+          <Btn label="Continue Qaida" onPress={() => go('Qaida')} />
+          <Btn ghost label="Daily practice" onPress={() => go('Qaida', { practice: true })} />
+          <Btn ghost label="Foundations pathways" onPress={() => go('Foundations')} />
+        </Row>
+      </Card>
       <Card>
         <H>Qaida — letters to reading</H>
         <P>{s.qaidaDone.length} of {QAIDA.length} lessons complete.</P>
@@ -69,17 +80,64 @@ export function Learn() {
   );
 }
 
-export function Qaida() {
-  const { s, go } = useApp();
+export function Qaida({ params }: any) {
+  const { s, update, go } = useApp();
+  const [mode, setMode] = useState<'lessons' | 'cards' | 'quiz'>(params?.practice ? 'quiz' : 'lessons');
+  const [ci, setCi] = useState(0);
+  const [flip, setFlip] = useState(false);
+  const [qi, setQi] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const examples = QAIDA.flatMap(l => l.examples.map(e => ({ ...e, lesson: l.title })));
+  const card = examples[ci % examples.length];
+  const quizLesson = QAIDA[qi % QAIDA.length];
   return (
-    <Screen title="Qaida — Reading Foundations" sub="Eight original lessons: letters, vowels, joining, tanween, madd, sukoon, shadda, first tajweed">
+    <Screen title="Qaida — Reading Foundations" sub="Eight original lessons + flashcards and mixed practice · no fake audio">
+      <Row>
+        <Btn ghost={mode !== 'lessons'} label="Lessons" onPress={() => setMode('lessons')} />
+        <Btn ghost={mode !== 'cards'} label="Flashcards" onPress={() => setMode('cards')} />
+        <Btn ghost={mode !== 'quiz'} label="Mixed quiz" onPress={() => setMode('quiz')} />
+      </Row>
+      <Muted>Practice score: {s.qaidaPractice?.correct || 0} correct of {s.qaidaPractice?.total || 0} answered{s.qaidaPractice?.last ? ` · last ${s.qaidaPractice.last}` : ''}. Letter audio remains a licensed teacher recording — text-to-speech is not used for Quranic pronunciation.</Muted>
+      {mode === 'cards' && (
+        <ScriptureCard style={{ minHeight: 240, justifyContent: 'center' }}>
+          <Ar size={44}>{card.ar}</Ar>
+          {flip ? <><P>{card.read} — {card.note}</P><Muted>{card.lesson}</Muted></> : <Muted>Read it aloud, then flip to check.</Muted>}
+          <Row>
+            <Btn label="Flip" onPress={() => setFlip(!flip)} />
+            <Btn ghost label="Next card" onPress={() => { setCi(ci + 1); setFlip(false); }} />
+            <Btn ghost label="Shuffle" onPress={() => { setCi(Math.floor(Math.random() * examples.length)); setFlip(false); }} />
+          </Row>
+        </ScriptureCard>
+      )}
+      {mode === 'quiz' && (
+        <Card>
+          <H>{quizLesson.title}</H>
+          <P>{quizLesson.quiz.q}</P>
+          <Row>
+            {quizLesson.quiz.options.map((o, i) => (
+              <Btn key={i} ghost={picked !== i} label={o} onPress={() => {
+                if (picked !== null) return;
+                setPicked(i);
+                const ok = i === quizLesson.quiz.answer;
+                update({ qaidaPractice: { correct: (s.qaidaPractice?.correct || 0) + (ok ? 1 : 0), total: (s.qaidaPractice?.total || 0) + 1, last: new Date().toISOString().slice(0, 10) } });
+              }} />
+            ))}
+          </Row>
+          {picked !== null && <P>{picked === quizLesson.quiz.answer ? 'Correct — well done.' : 'Not quite — open the lesson below and try the next one.'}</P>}
+          <Row>
+            <Btn ghost label="Next question" onPress={() => { setQi(qi + 1); setPicked(null); }} />
+            <Btn ghost label="Open this lesson" onPress={() => go('QaidaLesson', { id: quizLesson.id })} />
+          </Row>
+        </Card>
+      )}
+      {mode === 'lessons' && <>
       {QAIDA.map(l => (
         <Card key={l.id}>
           <Row><H>{l.title}</H>{s.qaidaDone.includes(l.id) ? <Badge label="DONE" /> : null}</Row>
           <P>{l.goal}</P>
           <Btn ghost label="Open lesson" onPress={() => go('QaidaLesson', { id: l.id })} />
         </Card>
-      ))}
+      ))}</>}
     </Screen>
   );
 }
@@ -295,6 +353,8 @@ export function Offline() {
   const [sizes, setSizes] = useState<Record<string, number>>({});
   const [cacheBytes, setCacheBytes] = useState(0);
   const [msg, setMsg] = useState('');
+  const [cacheGroups, setCacheGroups] = useState<Record<string, { count: number; bytes: number }>>({});
+  const [importText, setImportText] = useState('');
   const refresh = async () => {
     const out: Record<string, number> = {};
     for (const [k, uri] of Object.entries(s.downloads)) {
@@ -306,6 +366,13 @@ export function Offline() {
       const keys = await AsyncStorage.getAllKeys();
       const pairs = await AsyncStorage.multiGet(keys.filter(k => k !== 'athar-golden'));
       setCacheBytes(pairs.reduce((a, [, v]) => a + (v ? v.length : 0), 0));
+      const groups: Record<string, { count: number; bytes: number }> = {};
+      for (const [k, v] of pairs) {
+        const g = k.includes('hisn') ? 'Hisn chapters' : k.includes('mushaf') || k.includes('qf') ? 'Mushaf / Quran Foundation' : k.includes('asma') ? '99 Names' : 'Other content';
+        groups[g] = groups[g] || { count: 0, bytes: 0 };
+        groups[g].count += 1; groups[g].bytes += v ? v.length : 0;
+      }
+      setCacheGroups(groups);
     } catch { setCacheBytes(0); }
   };
   useEffect(() => { refresh(); }, [s.downloads]);
@@ -339,6 +406,47 @@ export function Offline() {
         <P>Translations, tafsir, Hisn chapters and catalogues cached for offline reopening: {fmt(cacheBytes)}.</P>
         <Btn ghost label="Clear content cache" onPress={clearCache} />
         <Muted>Clearing never touches your bookmarks, khatmah, counters or settings. Cached sacred content expires automatically (≤6 days) per source terms.</Muted>
+      </Card>
+      <Card>
+        <H>Downloaded translation Mushafs</H>
+        <P>{Object.keys(s.downloadedTranslations || {}).length} book(s) · {Object.values(s.downloadedTranslations || {}).reduce((a, x) => a + (x.sizeMB || 0), 0).toFixed(1)} MB</P>
+        {Object.entries(s.downloadedTranslations || {}).map(([id, x]) => (
+          <Row key={id}><P style={{ flex: 1 }}>Translation book #{id} · {x.sizeMB} MB</P>
+            <Btn ghost label="Remove" onPress={async () => {
+              try { await FileSystem.deleteAsync(x.uri, { idempotent: true }); } catch {}
+              const next = { ...s.downloadedTranslations }; delete next[Number(id)];
+              update({ downloadedTranslations: next }); setMsg('Translation book removed from this device.');
+            }} /></Row>
+        ))}
+        {Object.keys(s.downloadedTranslations || {}).length === 0 && <Muted>None yet — Mushaf Library → Translations → + Add → Download.</Muted>}
+      </Card>
+      <Card>
+        <H>Cache by source</H>
+        {Object.entries(cacheGroups).map(([g, x]) => <P key={g}>{g}: {x.count} item(s) · {fmt(x.bytes)}</P>)}
+        {Object.keys(cacheGroups).length === 0 && <Muted>No content cache yet.</Muted>}
+        <Muted>Selective clearing: use Clear content cache above; your own data is never in these groups.</Muted>
+      </Card>
+      <Card>
+        <H>Backup your data</H>
+        <P>Export bookmarks, notes, plans, counters and settings as JSON (downloaded file paths excluded). Import restores them on another device.</P>
+        {!!s.backupAt && <Muted>Last export: {s.backupAt}</Muted>}
+        <Row>
+          <Btn ghost label="Export backup (share)" onPress={() => {
+            const { downloads, downloadedTranslations, ...rest } = s as any;
+            update({ backupAt: new Date().toISOString().slice(0, 10) });
+            Share.share({ message: JSON.stringify({ app: 'Quran Tayiba', version: 12, state: rest }) }).catch(() => {});
+          }} />
+        </Row>
+        <TextInput value={importText} onChangeText={setImportText} multiline placeholder="Paste a Quran Tayiba backup JSON to import…"
+          accessibilityLabel="Import backup JSON" style={{ borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 72 }} />
+        <Btn ghost label="Import backup" onPress={() => {
+          try {
+            const j = JSON.parse(importText);
+            if (j.app !== 'Quran Tayiba' || !j.state || typeof j.state !== 'object') throw new Error('bad');
+            const { downloads, downloadedTranslations, ...rest } = j.state;
+            update(rest); setImportText(''); setMsg('Backup imported. Downloaded files stay on the device they were downloaded to.');
+          } catch { setMsg('That is not a valid Quran Tayiba backup — nothing was changed.'); }
+        }} />
       </Card>
       {!!msg && <Card><P>{msg}</P></Card>}
     </Screen>

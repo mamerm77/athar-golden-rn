@@ -70,10 +70,10 @@ export const Muted = ({ children }: any) => {
  * Font loaded in App.tsx; falls back to system Arabic until loaded.
  * Never letter-space or split per-letter — shaping must stay intact.
  */
-export const Ar = ({ children, size = 26 }: any) => {
+export const Ar = ({ children, size = 26, lh = 2.1, style }: any) => {
   const { theme } = useApp();
   return (
-    <Text style={{ color: theme.text, fontFamily: 'NotoNaskhArabic_400Regular', fontSize: size, lineHeight: size * 2.1, textAlign: 'right', writingDirection: 'rtl' }}>
+    <Text style={[{ color: theme.text, fontFamily: 'NotoNaskhArabic_400Regular', fontSize: size, lineHeight: size * lh, textAlign: 'right', writingDirection: 'rtl' }, style]}>
       {children}
     </Text>
   );
