@@ -338,3 +338,42 @@ export async function fetchHalal(lat: number, lon: number, radiusM = 5000): Prom
   }
   return out.sort((a, b) => a.distanceM - b.distanceM).slice(0, 50);
 }
+
+// ---- Phase 11: weekly Friday + one-off event reminders (local only) ----
+export async function scheduleFridayReminder(on: boolean, hour: number): Promise<string> {
+  if (Platform.OS === 'web') return on
+    ? 'Friday reminder preference saved. Scheduling needs the iOS/Android app — not available on web.'
+    : 'Friday reminder off.';
+  await cancelAtharNotifications('athar-friday');
+  if (!on) return 'Friday reminder off.';
+  if (!(await ensureNotifPermission())) return 'Notification permission was not granted.';
+  // expo weekday: 1=Sunday .. 6=Friday, 5=Thursday (Jumu'ah eve)
+  await Notifications.scheduleNotificationAsync({
+    identifier: 'athar-friday-kahf',
+    content: { title: "Friday — Al-Kahf", body: "Jumu'ah today. Read Surah Al-Kahf (18) when you are able." },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 6, hour, minute: 0 },
+  });
+  await Notifications.scheduleNotificationAsync({
+    identifier: 'athar-friday-eve',
+    content: { title: "Jumu'ah eve", body: 'Tomorrow is Friday — prepare gently, and read Al-Mulk (67) tonight.' },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 5, hour: 19, minute: 0 },
+  });
+  return `Friday reminders set: Thu 19:00 (eve) and Fri ${String(hour).padStart(2, '0')}:00 (Al-Kahf).`;
+}
+export async function scheduleEventReminder(name: string, dateLabel: string): Promise<string> {
+  // dateLabel from convertHtoG: "18 February 2027 (Thursday)" — estimate only.
+  const when = new Date(dateLabel.replace(/\s*\(.*\)\s*$/, ''));
+  if (isNaN(when.getTime())) return 'Could not parse the estimated date — reminder not scheduled.';
+  when.setHours(9, 0, 0, 0);
+  if (when.getTime() <= Date.now()) return 'That estimated date has passed — reminder not scheduled.';
+  if (Platform.OS === 'web') return `Reminder preference saved for ${name}. Scheduling needs the iOS/Android app.`;
+  if (!(await ensureNotifPermission())) return 'Notification permission was not granted.';
+  const id = 'athar-event-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  await cancelAtharNotifications(id);
+  await Notifications.scheduleNotificationAsync({
+    identifier: id,
+    content: { title: name, body: `Estimated today (${dateLabel}). Moon-sighting/local announcement governs.` },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when },
+  });
+  return `Reminder scheduled for ${name} on the estimated date (moon-sighting may shift it).`;
+}

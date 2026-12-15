@@ -214,7 +214,15 @@ export function AudioCatalogue() {
     <Screen title="Audio" sub="Reciters live via Islamic Network CDN · credit the reciter · recordings are streamed, not bundled">
       <Row>
         <Btn ghost label="My playlists" onPress={() => go('Playlists')} />
-        {!!playing && <Btn label={`Stop (${playing})`} onPress={stop} />}
+        <TextInput value={q} onChangeText={setQ} placeholder="Search playlists…" accessibilityLabel="Search playlists"
+        style={{ ...inputStyle(theme) }} />
+      <Row>
+        <Muted>Repeat queue:</Muted>
+        {([[1, 'Once'], [2, '×2'], [3, '×3'], [0, 'Loop']] as [number, string][]).map(([v, label]) => (
+          <Btn key={label} ghost={(s.playlistRepeat ?? 1) !== v} label={label} onPress={() => update({ playlistRepeat: v })} />
+        ))}
+      </Row>
+      {!!playing && <Btn label={`Stop (${playing})`} onPress={stop} />}
       </Row>
       {!!error && <Card><P>{error}</P></Card>}
       <Card>
@@ -268,6 +276,7 @@ export const globalAyah = (surah: number, ayah: number) => AYAH_OFFSETS[surah - 
 export function Playlists() {
   const { s, update, theme } = useApp();
   const [name, setName] = useState('');
+  const [q, setQ] = useState('');
   const [playing, setPlaying] = useState('');
   const soundRef = useRef<Audio.Sound | null>(null);
   useEffect(() => () => { soundRef.current?.unloadAsync().catch(() => {}); }, []);
@@ -275,8 +284,12 @@ export function Playlists() {
     ? s.playlists
     : (s.playlist.length ? [{ id: 'legacy', name: 'Reader playlist', items: s.playlist }] : []);
 
-  const playQueue = async (items: string[], index: number) => {
-    if (index >= items.length) { setPlaying(''); return; }
+  const playQueue = async (items: string[], index: number, round = 1) => {
+    if (index >= items.length) {
+      const repeat = s.playlistRepeat ?? 1;
+      if (items.length && (repeat === 0 || round < repeat)) { playQueue(items, 0, round + 1); return; }
+      setPlaying(''); return;
+    }
     const [surah, ayah] = items[index].split(':').map(Number);
     try {
       await soundRef.current?.unloadAsync().catch(() => {});
@@ -284,7 +297,7 @@ export function Playlists() {
         { uri: ayahAudioUrl(s.reciterEdition, globalAyah(surah, ayah)) }, { shouldPlay: true });
       soundRef.current = sound;
       setPlaying(items[index]);
-      sound.setOnPlaybackStatusUpdate(st => { if (st.isLoaded && st.didJustFinish) playQueue(items, index + 1); });
+      sound.setOnPlaybackStatusUpdate(st => { if (st.isLoaded && st.didJustFinish) playQueue(items, index + 1, round); });
     } catch { setPlaying(''); }
   };
   const save = (next: typeof lists) => update({ playlists: next, playlist: next[0]?.items ?? [] });
@@ -300,21 +313,34 @@ export function Playlists() {
           setName('');
         }} />
       </Row>
+      <TextInput value={q} onChangeText={setQ} placeholder="Search playlists…" accessibilityLabel="Search playlists"
+        style={{ ...inputStyle(theme) }} />
+      <Row>
+        <Muted>Repeat queue:</Muted>
+        {([[1, 'Once'], [2, '×2'], [3, '×3'], [0, 'Loop']] as [number, string][]).map(([v, label]) => (
+          <Btn key={label} ghost={(s.playlistRepeat ?? 1) !== v} label={label} onPress={() => update({ playlistRepeat: v })} />
+        ))}
+      </Row>
       {!!playing && <Btn label={`Stop (${playing})`} onPress={async () => { await soundRef.current?.stopAsync().catch(() => {}); setPlaying(''); }} />}
       {lists.length === 0 && <Muted>No playlists yet. Create one here, then add ayahs from the reader with “+ Playlist”.</Muted>}
-      {lists.map(list => (
+      {lists.filter(l => !q || `${l.name} ${l.items.join(' ')}`.toLowerCase().includes(q.toLowerCase())).map(list => (
         <Card key={list.id}>
           <H>{list.name}</H>
           <Muted>{list.items.length} ayahs{list.items.length ? `: ${list.items.join(' · ')}` : ''}</Muted>
           <Row>
             {!!list.items.length && <Btn ghost label="Play playlist" onPress={() => playQueue(list.items, 0)} />}
+            <Btn ghost label="Rename" onPress={() => { if (name.trim()) { save(lists.map(l => l.id === list.id ? { ...l, name: name.trim() } : l)); setName(''); } }} />
+            <Btn ghost label="Share list" onPress={() => Share.share({ message: `Quran playlist “${list.name}”: ${list.items.join(' · ') || '(empty)'} — via Quran Tayiba` }).catch(() => {})} />
             <Btn ghost label="Delete playlist" onPress={() => save(lists.filter(l => l.id !== list.id))} />
           </Row>
-          {list.items.map(item => (
-            <Row key={item}>
-              <P>{item}</P>
+          <Muted>Rename uses the name field above. Reorder with ↑ ↓.</Muted>
+          {list.items.map((item, idx) => (
+            <Row key={`${item}-${idx}`}>
+              <P style={{ flex: 1 }}>{idx + 1}. {item}</P>
+              <Btn ghost label="↑" onPress={() => { if (idx === 0) return; const items = [...list.items]; [items[idx - 1], items[idx]] = [items[idx], items[idx - 1]]; save(lists.map(l => l.id === list.id ? { ...l, items } : l)); }} />
+              <Btn ghost label="↓" onPress={() => { if (idx >= list.items.length - 1) return; const items = [...list.items]; [items[idx + 1], items[idx]] = [items[idx], items[idx + 1]]; save(lists.map(l => l.id === list.id ? { ...l, items } : l)); }} />
               <Btn ghost label="Remove" onPress={() => save(lists.map(l =>
-                l.id === list.id ? { ...l, items: l.items.filter(i => i !== item) } : l))} />
+                l.id === list.id ? { ...l, items: l.items.filter((_, x) => x !== idx) } : l))} />
             </Row>
           ))}
         </Card>

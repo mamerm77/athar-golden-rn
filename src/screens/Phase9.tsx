@@ -58,6 +58,15 @@ export function FamilyCircle() {
         <Btn label="Add member" onPress={() => { const n = name.trim(); if (n && !s.familyMembers.includes(n)) update({ familyMembers: [...s.familyMembers, n] }); setName(''); }} />
       </Card>
       <Card>
+        <H>Last 7 days</H>
+        {Array.from({ length: 7 }, (_, i) => {
+          const d = new Date(); d.setDate(d.getDate() - (6 - i)); const k = todayKey(d);
+          const done = s.familyMembers.filter(n => s.familyCheckins[`${k}:${n}`]);
+          return <P key={k}>{k} — {s.familyMembers.length ? `${done.length}/${s.familyMembers.length} wird check-ins` : 'no members yet'}{done.length ? ` (${done.join(', ')})` : ''}</P>;
+        })}
+        <Muted>History stays on this device and is shown as encouragement, never as a ranking.</Muted>
+      </Card>
+      <Card>
         <H>Invite (share text)</H>
         <P>Invite family to read today's wird together — counts are never shared.</P>
         <Btn label="Share invitation" onPress={() => Share.share({ message: 'Assalamu alaikum — let us read today’s Quran wird together, each at our own pace. — via Quran Tayiba' }).catch(() => {})} />
@@ -70,6 +79,7 @@ export function FamilyCircle() {
 export function Schools() {
   const { s, update, go } = useApp();
   const [name, setName] = useState('');
+  const today = todayKey();
   const lessons = ['Qaida lesson', 'Short surah memorisation', 'Daily azkar', 'Seerah story'];
   return (
     <Screen title="Schools" sub="Teacher's local class list · no child accounts/chat/analytics">
@@ -81,7 +91,7 @@ export function Schools() {
             <Row><P style={{ flex: 1, fontWeight: '800' }}>{n}</P>
               <Btn ghost label="Remove" onPress={() => update({ classStudents: s.classStudents.filter(x => x !== n) })} /></Row>
             {lessons.map(l => {
-              const key = `${n}:${l}`;
+              const key = `${today}:${n}:${l}`;
               return (
                 <Row key={l}>
                   <P style={{ flex: 1 }}>{s.classDone[key] ? '✓' : '○'} {l}</P>
@@ -93,6 +103,12 @@ export function Schools() {
         ))}
         <TextInput value={name} onChangeText={setName} placeholder="Student first name / initials" accessibilityLabel="Student name" style={input} />
         <Btn label="Add student" onPress={() => { const n = name.trim(); if (n && !s.classStudents.includes(n)) update({ classStudents: [...s.classStudents, n] }); setName(''); }} />
+      </Card>
+      <Card>
+        <H>Today ({today}) summary</H>
+        <P>{s.classStudents.map(n => `${n}: ${lessons.filter(l => s.classDone[`${today}:${n}:${l}`]).length}/${lessons.length}`).join(' · ') || 'No students yet.'}</P>
+        <Btn ghost label="Export today (share)" onPress={() => Share.share({ message: `Class lesson ticks ${today}:\n` + s.classStudents.map(n => `${n}: ` + lessons.map(l => `${s.classDone[`${today}:${n}:${l}`] ? '✓' : '○'} ${l}`).join(', ')).join('\n') }).catch(() => {})} />
+        <Muted>Lesson ticks are dated; yesterday's ticks remain in history and do not carry over as today's.</Muted>
       </Card>
       <Row>
         <Btn ghost label="Qaida lessons" onPress={() => go('Qaida')} />
@@ -186,6 +202,8 @@ export function TafsirLibrary() {
 export function TasbihNotes() {
   const { s, update, go } = useApp();
   const [t, setT] = useState('');
+  const [q, setQ] = useState('');
+  const [editing, setEditing] = useState<number | null>(null);
   return (
     <Screen title="Tasbih Notes" sub="Private notes beside your dhikr">
       <Card>
@@ -193,10 +211,19 @@ export function TasbihNotes() {
         <Btn ghost label="Open tasbih" onPress={() => go('Tasbih')} />
       </Card>
       <TextInput value={t} onChangeText={setT} placeholder="Intention, reflection, dua…" accessibilityLabel="Tasbih note" multiline style={{ ...input, minHeight: 64 }} />
-      <Btn label="Save note" onPress={() => { if (t.trim()) { update({ tasbihNotes: [`${todayKey()} — ${t.trim()}`, ...s.tasbihNotes] }); setT(''); } }} />
-      {s.tasbihNotes.map((n, i) => (
+      <Btn label={editing !== null ? 'Save edit' : 'Save note'} onPress={() => {
+        if (!t.trim()) return;
+        if (editing !== null) update({ tasbihNotes: s.tasbihNotes.map((n, j) => j === editing ? t.trim() : n) });
+        else update({ tasbihNotes: [`${todayKey()} — ${t.trim()}`, ...s.tasbihNotes] });
+        setT(''); setEditing(null);
+      }} />
+      <TextInput value={q} onChangeText={setQ} placeholder="Search notes…" accessibilityLabel="Search tasbih notes" style={input} />
+      {s.tasbihNotes.map((n, i) => ({ n, i })).filter(({ n }) => !q || n.toLowerCase().includes(q.toLowerCase())).map(({ n, i }) => (
         <Card key={i}><P>{n}</P>
-          <Btn ghost label="Delete" onPress={() => update({ tasbihNotes: s.tasbihNotes.filter((_, j) => j !== i) })} /></Card>
+          <Row>
+            <Btn ghost label="Edit" onPress={() => { setEditing(i); setT(n); }} />
+            <Btn ghost label="Delete" onPress={() => update({ tasbihNotes: s.tasbihNotes.filter((_, j) => j !== i) })} />
+          </Row></Card>
       ))}
       <Muted>On-device only; counts are never shared (plan §14).</Muted>
     </Screen>
@@ -240,6 +267,8 @@ export function MasjidMode() {
   const { s, update, go } = useApp();
   const [next, setNext] = useState<any>(null);
   const [note, setNote] = useState('');
+  const [q, setQ] = useState('');
+  const [started, setStarted] = useState<number | null>(null);
   useEffect(() => {
     fetchPrayer(s.city, s.country, s.prayerMethod)
       .then(p => setNext(nextPrayer(p.timings, new Date()))).catch(() => {});
@@ -257,6 +286,13 @@ export function MasjidMode() {
           </Row>
         ))}
         <Row>
+          {started === null
+            ? <Btn label="Start masjid session" onPress={() => setStarted(Date.now())} />
+            : <Btn label="End session & log" onPress={() => {
+                const mins = Math.max(1, Math.round((Date.now() - started) / 60000));
+                update({ masjidSessions: [`${todayKey()} — ${mins} min${next ? ` · ${next.name}` : ''}`, ...(s.masjidSessions || [])].slice(0, 60) });
+                setStarted(null);
+              }} />}
           <Btn ghost label="Nearby mosques" onPress={() => go('Mosques')} />
           <Btn ghost label="Qibla" onPress={() => go('Qibla')} />
         </Row>
@@ -265,7 +301,12 @@ export function MasjidMode() {
         <H>Khutbah notes (private)</H>
         <TextInput value={note} onChangeText={setNote} placeholder="Key point from today’s khutbah…" accessibilityLabel="Khutbah note" multiline style={{ ...input, minHeight: 56 }} />
         <Btn label="Save note" onPress={() => { if (note.trim()) { update({ khutbahNotes: [`${todayKey()} — ${note.trim()}`, ...s.khutbahNotes] }); setNote(''); } }} />
-        {s.khutbahNotes.map((n, i) => <P key={i}>• {n}</P>)}
+        <TextInput value={q} onChangeText={setQ} placeholder="Search khutbah notes…" accessibilityLabel="Search khutbah notes" style={input} />
+        {s.khutbahNotes.map((n, i) => ({ n, i })).filter(({ n }) => !q || n.toLowerCase().includes(q.toLowerCase())).map(({ n, i }) => (
+          <Row key={i}><P style={{ flex: 1 }}>• {n}</P>
+            <Btn ghost label="Delete" onPress={() => update({ khutbahNotes: s.khutbahNotes.filter((_, j) => j !== i) })} /></Row>
+        ))}
+        {(s.masjidSessions || []).length > 0 && <><H>Session history</H>{s.masjidSessions.slice(0, 8).map((x, i) => <P key={i}>{x}</P>)}</>}
       </Card>
     </Screen>
   );
@@ -275,18 +316,25 @@ export function LegacyLetters() {
   const { s, update } = useApp();
   const [to, setTo] = useState('');
   const [body, setBody] = useState('');
+  const [q, setQ] = useState('');
+  const [editing, setEditing] = useState<number | null>(null);
   return (
     <Screen title="Legacy Letters" sub="Private letters for loved ones · on-device only">
       <TextInput value={to} onChangeText={setTo} placeholder="For whom?" accessibilityLabel="Letter recipient" style={input} />
       <TextInput value={body} onChangeText={setBody} placeholder="Your letter…" accessibilityLabel="Letter body" multiline style={{ ...input, minHeight: 96 }} />
-      <Btn label="Save letter" onPress={() => {
-        if (body.trim()) { update({ legacyLetters: [{ to: to.trim() || '—', body: body.trim(), at: todayKey() }, ...s.legacyLetters] }); setTo(''); setBody(''); }
+      <Btn label={editing !== null ? 'Save edit' : 'Save letter'} onPress={() => {
+        if (!body.trim()) return;
+        if (editing !== null) update({ legacyLetters: s.legacyLetters.map((l, j) => j === editing ? { ...l, to: to.trim() || '—', body: body.trim() } : l) });
+        else update({ legacyLetters: [{ to: to.trim() || '—', body: body.trim(), at: todayKey() }, ...s.legacyLetters] });
+        setTo(''); setBody(''); setEditing(null);
       }} />
-      {s.legacyLetters.map((l, i) => (
+      <TextInput value={q} onChangeText={setQ} placeholder="Search letters…" accessibilityLabel="Search legacy letters" style={input} />
+      {s.legacyLetters.map((l, i) => ({ l, i })).filter(({ l }) => !q || `${l.to} ${l.body}`.toLowerCase().includes(q.toLowerCase())).map(({ l, i }) => (
         <Card key={i}>
           <P style={{ fontWeight: '800' }}>For {l.to} · {l.at}</P>
           <P>{l.body}</P>
           <Row>
+            <Btn ghost label="Edit" onPress={() => { setEditing(i); setTo(l.to); setBody(l.body); }} />
             <Btn ghost label="Share / export" onPress={() => Share.share({ message: `For ${l.to}\n\n${l.body}` }).catch(() => {})} />
             <Btn ghost label="Delete" onPress={() => update({ legacyLetters: s.legacyLetters.filter((_, j) => j !== i) })} />
           </Row>
@@ -311,6 +359,11 @@ export function TouchCloth() {
               onPress={() => update({ masjidCheck: { ...s.masjidCheck, [`cloth:${st}`]: !s.masjidCheck[`cloth:${st}`] } })} />
           </Row>
         ))}
+        <P>{s.touchClothPref ? 'Preference on: show this checklist before the Mushaf (from Home/Directory doors).' : 'Preference off.'}{s.touchClothLast ? ` Last completed ${s.touchClothLast}.` : ''}</P>
+        <Row>
+          <Btn ghost label={s.touchClothPref ? 'Turn preference off' : 'Show before Mushaf'} onPress={() => update({ touchClothPref: !s.touchClothPref })} />
+          <Btn ghost label="Mark preparation complete" onPress={() => update({ touchClothLast: todayKey() })} />
+        </Row>
         <Row>
           <Btn label="Open Mushaf" onPress={() => go('Mushaf')} />
           <Btn ghost label="Mushaf Library" onPress={() => go('MushafLibrary')} />
@@ -331,6 +384,15 @@ export function SharePrivacy() {
         <Btn label={s.hideCounts ? 'Allow page ranges on cards' : 'Hide counts on share cards'}
           onPress={() => update({ hideCounts: !s.hideCounts })} />
         <Btn ghost label="Cards & Gifts" onPress={() => go('ShareCards')} />
+      </Card>
+      <Card>
+        <H>Preview — what a shared wird card says</H>
+        <P>{s.hideCounts ? "Today's Quran wird is ready — join me in reading today. — via Quran Tayiba" : `Today's Quran wird: Mushaf pages ${s.khatmahStartPage}–${Math.min(604, s.khatmahStartPage + Math.ceil(604 / s.khatmahDays) - 1)}. Join me in reading today. — via Quran Tayiba`}</P>
+        <Muted>Enforced on wird cards, greeting cards, gift plans, statistics export and giving-ledger export. Ayah shares include only the ayah, its reference and translation credit.</Muted>
+        <Row>
+          <Btn ghost label="Statistics export" onPress={() => go('Statistics')} />
+          <Btn ghost label="Giving ledger" onPress={() => go('Sadaqa')} />
+        </Row>
       </Card>
       <Muted>Refused by design: streak awards, pressure tiers, public worship leaderboards.</Muted>
     </Screen>

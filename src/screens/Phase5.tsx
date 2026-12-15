@@ -129,7 +129,7 @@ export function HadithSection({ params }: any) {
 
 // ---------- Quran search: Surah / Text / Topics ----------
 export function QuranSearch() {
-  const { go, theme } = useApp();
+  const { s, update, go, theme } = useApp();
   const [mode, setMode] = useState<'Surah' | 'Text' | 'Topics'>('Text');
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<TextHit[]>([]);
@@ -138,6 +138,7 @@ export function QuranSearch() {
   const [busy, setBusy] = useState('');
   const run = async () => {
     if (q.trim().length < 2) return;
+    update({ recentSearches: [q.trim(), ...(s.recentSearches || []).filter(x => x !== q.trim())].slice(0, 10) });
     setBusy('Searching…');
     try {
       if (mode === 'Text') { const r = await searchQuranText(q); setHits(r.hits); setTotal(r.total); }
@@ -157,6 +158,48 @@ export function QuranSearch() {
         {mode !== 'Surah' && <Btn label="Search" onPress={run} />}
       </Row>
       {!!busy && <Muted>{busy}</Muted>}
+      {(s.recentSearches || []).length > 0 && (
+        <Row>
+          <Muted>Recent:</Muted>
+          {s.recentSearches.map(r => <Btn key={r} ghost label={r} onPress={() => setQ(r)} />)}
+          <Btn ghost label="Clear" onPress={() => update({ recentSearches: [] })} />
+        </Row>
+      )}
+      {q.trim().length >= 2 && (
+        <Card>
+          <H>Your library</H>
+          {s.bookmarks.filter(b => b.includes(q.trim())).map(b => (
+            <Btn key={b} ghost label={`Bookmark ${b}`} onPress={() => go('Reader', { surah: Number(b.split(':')[0]) || 1 })} />
+          ))}
+          {Object.entries(s.notes).filter(([k, v]) => `${k} ${v}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 5).map(([k, v]) => (
+            <P key={k}>Note {k}: {v}</P>
+          ))}
+          {s.bookmarks.filter(b => b.includes(q.trim())).length === 0 &&
+            Object.entries(s.notes).filter(([k, v]) => `${k} ${v}`.toLowerCase().includes(q.trim().toLowerCase())).length === 0 &&
+            <Muted>No bookmarks or notes match.</Muted>}
+        </Card>
+      )}
+      {(s.recentSearches || []).length > 0 && (
+        <Row>
+          <Muted>Recent:</Muted>
+          {s.recentSearches.map(r => <Btn key={r} ghost label={r} onPress={() => setQ(r)} />)}
+          <Btn ghost label="Clear" onPress={() => update({ recentSearches: [] })} />
+        </Row>
+      )}
+      {q.trim().length >= 2 && (
+        <Card>
+          <H>Your library</H>
+          {s.bookmarks.filter(b => b.includes(q.trim())).map(b => (
+            <Btn key={b} ghost label={`Bookmark ${b}`} onPress={() => go('Reader', { surah: Number(b.split(':')[0]) || 1 })} />
+          ))}
+          {Object.entries(s.notes).filter(([k, v]) => `${k} ${v}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 5).map(([k, v]) => (
+            <P key={k}>Note {k}: {v}</P>
+          ))}
+          {s.bookmarks.filter(b => b.includes(q.trim())).length === 0 &&
+            Object.entries(s.notes).filter(([k, v]) => `${k} ${v}`.toLowerCase().includes(q.trim().toLowerCase())).length === 0 &&
+            <Muted>No bookmarks or notes match.</Muted>}
+        </Card>
+      )}
       {mode === 'Surah' && surahs.map(x => (
         <TouchableOpacity key={x.n} onPress={() => go('Reader', { surah: x.n })} accessibilityRole="button">
           <Card><P>{x.n}. {x.name}</P><Muted>{x.ayahs} ayahs · Juz {x.juz}</Muted></Card>

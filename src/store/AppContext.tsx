@@ -60,6 +60,19 @@ export type State = {
   majlis: { name: string; code: string; at: string }[]; visualMode: string;
   widgetStyle: string; widgetContent: string; widgetFavs: string[];
   giftPool: { label: string; amount: number }[]; soundChoice: string;
+  // Phase 11: deepen Partial -> Live (all local-first, persisted)
+  onboarded: boolean; counterStyle: string;
+  fridayCheck: Record<string, boolean>; fridayReminder: boolean; fridayReminderHour: number;
+  eventReminders: string[]; archiveCache: Record<string, { ar: string; en: string; ref: string; surah: number; ayah: number }>;
+  prayedHistory: Record<string, Record<string, boolean>>; qadaLog: string[];
+  journalDone: string[]; duaDone: Record<string, string>;
+  hifzDue: Record<string, { due: string; interval: number; reps: number }>;
+  mistakeDone: string[]; tadabburLog: string[];
+  clock24: boolean; clockSeconds: boolean; focusLog: string[]; focusPreset: number;
+  errorReports: { at: string; category: string; body: string }[];
+  masjidSessions: string[]; touchClothPref: boolean; touchClothLast: string;
+  playlistRepeat: number; // 1 once, 2/3 repeat queue, 0 loop until stopped
+  recentSearches: string[];
 };
 const init: State = {
   themeId: 'golden', bookmarks: [], notes: {}, marks: {}, prayed: {},
@@ -82,6 +95,11 @@ const init: State = {
   tasbihNotes: [], khutbahNotes: [], legacyLetters: [], masjidCheck: {}, hideCounts: true,
   topicColours: true, groupMembers: [], groupDone: {}, majlis: [], visualMode: 'classic',
   widgetStyle: 'Emerald', widgetContent: 'Next prayer', widgetFavs: [], giftPool: [], soundChoice: 'system',
+  onboarded: false, counterStyle: 'medallion', fridayCheck: {}, fridayReminder: false, fridayReminderHour: 9,
+  eventReminders: [], archiveCache: {}, prayedHistory: {}, qadaLog: [], journalDone: [], duaDone: {},
+  hifzDue: {}, mistakeDone: [], tadabburLog: [], clock24: false, clockSeconds: true,
+  focusLog: [], focusPreset: 10, errorReports: [], masjidSessions: [],
+  touchClothPref: false, touchClothLast: '', playlistRepeat: 1, recentSearches: [],
 };
 export const todayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

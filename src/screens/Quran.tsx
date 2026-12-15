@@ -77,6 +77,7 @@ export function Reader({ params }: any) {
   const [ayahs, setAyahs] = useState<Ayah[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [hide, setHide] = useState(false);
+  const [peek, setPeek] = useState<string[]>([]);
   const [noteKey, setNoteKey] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
   const [playing, setPlaying] = useState<number | null>(null);
@@ -165,11 +166,13 @@ export function Reader({ params }: any) {
         const isPlaying = playing === a.n;
         return (
           <ScriptureCard key={a.n} style={isPlaying ? { borderWidth: 2 } : undefined}>
-            <TouchableOpacity onPress={() => mark(key)} accessibilityRole="button" accessibilityLabel={`Ayah ${a.n}. Tap to mark hifz`}>
+            <TouchableOpacity onPress={() => hide ? setPeek(peek.includes(key) ? peek.filter(k => k !== key) : [...peek, key]) : mark(key)}
+              accessibilityRole="button" accessibilityLabel={hide ? `Ayah ${a.n} hidden. Tap to ${peek.includes(key) ? 'hide again' : 'peek'}` : `Ayah ${a.n}. Tap to mark hifz`}>
               <Ar size={s.readerFontSize}>
-                {hide ? '••••••••••' : a.ar} <Text style={{ color: theme.accent, fontSize: 18 }}>﴿{a.n}﴾</Text>
+                {hide && !peek.includes(key) ? '••••••••••' : a.ar} <Text style={{ color: theme.accent, fontSize: 18 }}>﴿{a.n}﴾</Text>
               </Ar>
             </TouchableOpacity>
+            {hide && <Muted>{peek.includes(key) ? 'Peeking — tap Arabic to hide again.' : 'Hidden for hifz — tap Arabic to peek at this ayah only.'}</Muted>}
             <P>{a.en}</P>
             <Muted>
               {m === 'known' ? 'Known · ' : m === 'needs' ? 'Needs work · ' : 'Tap Arabic to mark hifz · '}
