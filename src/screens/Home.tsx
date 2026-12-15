@@ -118,6 +118,7 @@ export default function Home() {
         <Tile label="Journal" route="Journal" />
         <Tile label="More" route="MoreTools" />
         <Tile label="Family & More" route="Phase9" />
+        <Tile label="Plan Phase 10" route="Phase10" />
         <Tile label="Masjid Mode" route="MasjidMode" />
         <Tile label="Me" route="Me" />
       </View>

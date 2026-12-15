@@ -55,6 +55,11 @@ export type State = {
   tasbihNotes: string[]; khutbahNotes: string[];
   legacyLetters: { to: string; body: string; at: string }[];
   masjidCheck: Record<string, boolean>; hideCounts: boolean;
+  // Phase 10: topic colours, group khatmah, majlis, visual, widgets, gifts, sounds
+  topicColours: boolean; groupMembers: string[]; groupDone: Record<number, boolean>;
+  majlis: { name: string; code: string; at: string }[]; visualMode: string;
+  widgetStyle: string; widgetContent: string; widgetFavs: string[];
+  giftPool: { label: string; amount: number }[]; soundChoice: string;
 };
 const init: State = {
   themeId: 'golden', bookmarks: [], notes: {}, marks: {}, prayed: {},
@@ -75,6 +80,8 @@ const init: State = {
   mushafMode: 'page', readingSync: null, fastingLog: {}, pathwayDone: [], favMushafs: [], lastMushaf: 0, prefTranslationMushaf: '', downloadedTranslations: {}, mistakeLog: [], simpleMode: false,
   familyMembers: [], familyCheckins: {}, classStudents: [], classDone: {},
   tasbihNotes: [], khutbahNotes: [], legacyLetters: [], masjidCheck: {}, hideCounts: true,
+  topicColours: true, groupMembers: [], groupDone: {}, majlis: [], visualMode: 'classic',
+  widgetStyle: 'Emerald', widgetContent: 'Next prayer', widgetFavs: [], giftPool: [], soundChoice: 'system',
 };
 export const todayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
