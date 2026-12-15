@@ -186,3 +186,14 @@ timer, Ayah for my heart, Offline packs + backup, surah audio
 offline queue, Fajr challenges, Blind + Globe Qibla. Hisn/Qaida/
 satellite/offline-first deepened without promotion. See PARITY.md
 Phase 12 for evidence + refined remaining blockers.
+
+## Phase 13 — Partial deepened + decision brief
+4 features promoted Partial→Live (registry 86 Live / 45 Partial /
+5 Planned / 8 Gated / 23 Refused): Voice Commands (web speech + typed),
+Mutashabihat Lab (threshold/saved/quiz), Majlis Studio (local check-ins/
+agenda), Companion Studio (local goal/check-ins). Deepened: Decision
+Brief for Amer (licences/review/native/accounts, in-app + PARITY),
+Charity Check, Your Audio import, Offline Planner, Language Requests,
+Root Lab, Tajweed Lab, Study Progress, Widget Export, Video Studio
+(web WebM), Catalogue Health, Mushaf Editions, Print Studio, AR Qibla
+(web camera), Hadith Study, Hisn Plan, Qaida Report, Topic Lab.

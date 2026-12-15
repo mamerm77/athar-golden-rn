@@ -85,6 +85,15 @@ export type State = {
   fajrChallenge: string; fajrLog: string[]; fajrReminder: boolean;
   qiblaLat: number; qiblaLon: number; qiblaMode: string;
   backupAt: string;
+  // Phase 13: deepen Partial + decision brief (local-first, persisted)
+  decisionCheck: Record<string, boolean>;
+  voiceHistory: string[];
+  mutashabihatSaved: string[]; mutashabihatScore: { correct: number; total: number };
+  majlisCheckins: Record<string, string[]>; majlisAgenda: Record<string, string>;
+  charityName: string; charityChecks: Record<string, boolean>;
+  companionGoal: string; companionLog: string[];
+  userAudioName: string; offlineBudgetMB: number;
+  languageRequests: string[]; rootFav: string[]; studyDone: string[];
 };
 const init: State = {
   themeId: 'golden', bookmarks: [], notes: {}, marks: {}, prayed: {},
@@ -121,6 +130,13 @@ const init: State = {
   fajrChallenge: 'Dhikr tap', fajrLog: [], fajrReminder: false,
   qiblaLat: 25.2048, qiblaLon: 55.2708, qiblaMode: 'Compass',
   backupAt: '',
+  decisionCheck: {}, voiceHistory: [],
+  mutashabihatSaved: [], mutashabihatScore: { correct: 0, total: 0 },
+  majlisCheckins: {}, majlisAgenda: {},
+  charityName: '', charityChecks: {},
+  companionGoal: '', companionLog: [],
+  userAudioName: '', offlineBudgetMB: 500,
+  languageRequests: [], rootFav: [], studyDone: [],
 };
 export const todayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
