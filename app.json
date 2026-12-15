@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "android": {
+      "package": "com.athar.golden"
+    },
+    "ios": {
+      "bundleIdentifier": "com.athar.golden",
+      "supportsTablet": true
+    },
+    "name": "ATHAR Golden",
+    "orientation": "portrait",
+    "plugins": [
+      "expo-location",
+      "expo-notifications",
+      "expo-asset"
+    ],
+    "scheme": "athargolden",
+    "slug": "athar-golden",
+    "splash": {
+      "backgroundColor": "#FBF3DC"
+    },
+    "userInterfaceStyle": "automatic",
+    "version": "1.0.0"
+  }
+}
