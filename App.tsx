@@ -20,6 +20,7 @@ import { Directory, FeatureDoor, Friday, Archive, Events, Nearby, RamadanMode, P
 import { MushafLibrary, PdfViewer } from './src/screens/MushafLibrary';
 import { DeskClock, ShareCards, HifzReview, Journal, FocusMode, MoreTools } from './src/screens/Phase8';
 import { Phase9Hub, FamilyCircle, Schools, RootGalaxy, TafsirLibrary, TasbihNotes, TimetablePdf, MasjidMode, LegacyLetters, TouchCloth, SharePrivacy } from './src/screens/Phase9';
+import { Phase10Hub, TopicColours, GroupKhatmah, MajlisQR, VisualQuran, LanguageDepth, WidgetDesigner, GiftPool, CalmSounds, CarTv } from './src/screens/Phase10';
 
 // Blueprint §3.1: five tabs, forever. Designs lives in Me → Look & Feel;
 // the Feature Index is an internal QA route, never shipped navigation.
@@ -126,6 +127,16 @@ function Shell() {
       case 'LegacyLetters': return <LegacyLetters />;
       case 'TouchCloth': return <TouchCloth />;
       case 'SharePrivacy': return <SharePrivacy />;
+      case 'Phase10': return <Phase10Hub />;
+      case 'TopicColours': return <TopicColours />;
+      case 'GroupKhatmah': return <GroupKhatmah />;
+      case 'MajlisQR': return <MajlisQR />;
+      case 'VisualQuran': return <VisualQuran />;
+      case 'LanguageDepth': return <LanguageDepth />;
+      case 'WidgetDesigner': return <WidgetDesigner />;
+      case 'GiftPool': return <GiftPool />;
+      case 'CalmSounds': return <CalmSounds />;
+      case 'CarTv': return <CarTv />;
       default: return <Home />;
     }
   };

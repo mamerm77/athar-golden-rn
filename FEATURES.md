@@ -159,3 +159,6 @@ Foundations pathways. See PARITY.md Phase 7 for counts and remaining waves.
 
 ## Phase 9 additions
 Family Circle · Schools · Root Galaxy · Tafseer Library · Tasbih Notes · Timetable PDF · Masjid Mode · Legacy Letters · Touch Cloth · Share Privacy (hide counts). Registry 13 Live / 103 Partial / 20 Planned / 8 Gated / 23 Refused.
+
+## Phase 10 additions
+Topic Colours · Group Khatmah (local) · Majlis QR · Visual Quran previews · Language depth (33 framework) · Widget Designer/Hijri icon previews · Gift Pool (no custody) · Calm Sounds/Fajr adhan preference (licence pending) · Car & TV previews. Registry 13 Live / 118 Partial / 5 Planned / 8 Gated / 23 Refused.
