@@ -243,3 +243,42 @@ Remaining Planned (20): 3D island, group khatmah, Visual Quran, QuranTV, Qaloon/
 Registry: **13 Live · 118 Partial · 5 Planned · 8 Gated · 23 Refused** (15 Planned→Partial).
 Implemented honestly: Topic Colour-Coding (QSAC domain palette legend/toggle; inline reader colouring pending), Group Khatmah (local circle, round-robin ajza; synced gated), Majlis QR (code + QR invite image via api.qrserver.com link-only; live attendance gated), Visual Quran (look previews; no licensed artwork), 33-language framework + Bangla/Bahasa depth screens (12 core packs, coverage shown, 21 planned, native review pending), Widget Designer + favourite rotation + Hijri icon previews (native widgets/icon need dev build/entitlements), Engagement & Gift Pool (private ledger, amount-hidden cards, no custody/commission), Ney/oud + Special Fajr adhan (preference only — no recording until licence verified), Car mode (parked-only preview) + TV app (10-foot preview; native shells R+3).
 Remaining Planned (5): 3D island journey, QuranTV/Live, Qaloon riwayah, Nurani edition, linguistics i'rab/morphology — licensed/native/gated. Gated/refused untouched.
+
+## Phase 11 — deepen Partial → Live (2026-12-15)
+Registry: **61 Live · 70 Partial · 5 Planned · 8 Gated · 23 Refused**
+(48 Partial→Live; gated/refused/planned untouched). Promotion rule: only
+features whose scoped behaviour is complete in RN/web without licences,
+accounts, native shell or gates — persistence, search, share, reminders,
+history, settings wiring and accessibility labels added where missing.
+Evidence per feature is in its registry note (Directory). Groups promoted:
+Friday rhythm + Kahf reminder + events + archive; playlists/repeat;
+statistics/reading stats/progress calendar; prayer-qada tracker (dated
+history); journal/dua wall/pray-for-someone/loved-ones files; tasbih
+notes, legacy letters, touch cloth, share privacy/wird/greeting cards;
+masjid mode, family circle, schools, group khatmah (all local-first);
+hifz spaced review (doubling intervals), mistake log, tadabbur;
+desk clock/prayer end times, focus mode, simple mode, error reports,
+onboarding, daily plan, blessed times, istighfar journey; themes
+(20 packs) + counter styles; sadaqa hub/giving ledger (no custody);
+universal search (+recent/bookmarks/notes), hidden/peeking verses,
+scroll-to-read, moments duas, reading reminders, transliteration,
+word-by-word. Honest limits kept in-app: reminder *scheduling* is
+device-only (web saves preference, labelled); synced family/school/group
+features remain gated; legacy letters have no vault/custody claim.
+Remaining Partial (70) blockers, grouped: (1) licensed corpora/editions/
+audio — Mushaf Hafs/Warsh/Fahd/Indo-Pak page editions, catalogue ops,
+tafseer/translations depth, adhan/muezzin/ney-oud/Fajr recordings,
+hadith translation rights, ruqyah/calm audio, gift-booklet/timetable
+native PDF, verse-video MP4; (2) scholarly/native-speaker/safeguarding
+review — seerah, kids, pathways, Hajj, missed-rakah, mutashabihat,
+topic colours, languages (33/Bangla/Bahasa/EN-AR-UR depth), root galaxy
+morphology; (3) native shell/dev build — widgets/Live Activities/Watch/
+TV/car/Hijri icon/favourite rotation/AR-satellite-3D-blind Qibla,
+Spotlight OS, voice search depth; (4) accounts/sync/moderation —
+ethical donations vetted links, engagement pool, Majlis live, companion
+studio; (5) data/provider depth — halal/mosque finder, nearby mosques,
+offline packs/offline-first, surah/offline audio catalogue rights,
+Ramadan/Imsakiyah depth, E-library, Academy/Qaida audio, ayah-for-my-heart
+corpus, visual Quran artwork, customisable toolbar, flowing/tajweed/
+line-by-line reader depth, Hisn grading. Real-device pass still pending
+for the whole app (notifications, compass, audio, Arabic shaping).

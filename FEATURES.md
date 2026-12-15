@@ -162,3 +162,16 @@ Family Circle · Schools · Root Galaxy · Tafseer Library · Tasbih Notes · Ti
 
 ## Phase 10 additions
 Topic Colours · Group Khatmah (local) · Majlis QR · Visual Quran previews · Language depth (33 framework) · Widget Designer/Hijri icon previews · Gift Pool (no custody) · Calm Sounds/Fajr adhan preference (licence pending) · Car & TV previews. Registry 13 Live / 118 Partial / 5 Planned / 8 Gated / 23 Refused.
+
+## Phase 11 — Partial deepened to Live
+48 features promoted Partial→Live (registry 61 Live / 70 Partial /
+5 Planned / 8 Gated / 23 Refused): Friday/Kahf/events/archive depth,
+playlists + repeat queue, statistics + progress calendar, dated
+prayer/qada tracker, journal/dua/loved-ones, tasbih notes, legacy
+letters, touch cloth, share privacy/cards, masjid/family/schools/
+group-khatmah local depth, hifz spaced review/mistake log/tadabbur,
+desk clock/end times, focus/simple mode, error reports, onboarding,
+daily plan/blessed times, istighfar journey, 20 themes + counter
+styles, sadaqa/giving ledger, universal search, peek verses,
+scroll-to-read, moments duas, reading reminders, transliteration,
+word-by-word. See PARITY.md Phase 11 for evidence + remaining blockers.

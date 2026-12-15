@@ -256,6 +256,13 @@ export function Athkar() {
         </Row>
       </Card>
 
+      <Card>
+        <H>Moments duas</H>
+        <Muted>Situational duas from Hisn al-Muslim — tap a moment to filter chapters.</Muted>
+        <Row>{['travel', 'illness', 'anxiety', 'gratitude', 'sleep', 'waking', 'rain', 'debt', 'grief', 'protection'].map(m => (
+          <Btn key={m} ghost={q !== m} label={m} onPress={() => setQ(q === m ? '' : m)} />
+        ))}</Row>
+      </Card>
       <Input value={q} onChangeText={setQ} placeholder="Search chapters by title or number…" label="Search Hisn chapters" />
       <Row>
         <Btn ghost={favOnly} label="All chapters" onPress={() => setFavOnly(false)} />
@@ -1128,6 +1135,32 @@ export function Statistics() {
           "Days with adhkar" counts days on which a set or chapter was completed and credited —
           the app records repetitions, not set names, so it does not claim a set count it cannot prove.
         </Muted>
+      </Card>
+
+      <Card>
+        <H>Progress calendar — this month</H>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+          {Array.from({ length: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate() }, (_, i) => {
+            const d = new Date(new Date().getFullYear(), new Date().getMonth(), i + 1);
+            const k = todayKey(d); const day = s.activity[k] || ZERO_DAY;
+            const total = day.adhkar + day.tasbih + day.pages + day.verses + day.prayers;
+            const future = k > todayKey();
+            return (
+              <View key={k} accessibilityLabel={`${k}: ${future ? 'future' : total > 0 ? `${total} credited actions` : 'no credited activity'}`}
+                style={{ width: '13%', margin: '0.5%', paddingVertical: 8, borderRadius: 10, alignItems: 'center',
+                  backgroundColor: future ? 'transparent' : total > 0 ? '#0E7A4A' : '#E8E0C8', opacity: future ? 0.35 : 1 }}>
+                <Text style={{ color: total > 0 && !future ? '#FFFFFF' : '#1E2A24', fontWeight: '700', fontSize: 12 }}>{i + 1}</Text>
+                <Text style={{ color: total > 0 && !future ? '#FFFFFF' : '#6B7A70', fontSize: 10 }}>{future ? '·' : total}</Text>
+              </View>
+            );
+          })}
+        </View>
+        <Muted>Green = a day with credited activity; the number is credited actions that day. Future days are blank, never pre-filled.</Muted>
+        <Btn ghost label="Export statistics (share)" onPress={() => Share.share({
+          message: s.hideCounts
+            ? 'My Quran Tayiba worship statistics are private (Share Privacy: counts hidden).'
+            : `Quran Tayiba statistics — today: adhkar ${today.adhkar}, tasbih ${today.tasbih}, pages ${today.pages}, verses ${today.verses}, prayers ${today.prayers}. Lifetime tasbih ${s.tasbihTotal}, istighfar ${s.istighfar}, best streak ${bestStreak} days.`,
+        }).catch(() => {})} />
       </Card>
 
       <Muted>

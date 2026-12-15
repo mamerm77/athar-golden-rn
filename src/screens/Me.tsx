@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Share, Text, TextInput, View } from 'react-native';
 import { Screen, Card, H, P, Muted, Btn, Row, Tile } from '../components/ui';
-import { useApp } from '../store/AppContext';
+import { useApp, todayKey } from '../store/AppContext';
 import { FOUNDATIONS, CALM, SEERAH } from '../data/content';
 import { LANGS, TOTAL_KEYS, t } from '../i18n';
 
@@ -42,22 +42,43 @@ export function Me() {
 export function Tracker() {
   const { s, update, logActivity } = useApp();
   const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+  const today = todayKey();
+  const [date, setDate] = useState(today);
+  const shift = (n: number) => { const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + n); const k = todayKey(d); if (k <= today) setDate(k); };
+  const dayPrayed = date === today ? s.prayed : (s.prayedHistory?.[date] || {});
+  const toggle = (p: string) => {
+    const next = { ...dayPrayed, [p]: !dayPrayed[p] };
+    if (date === today) {
+      if (!s.prayed[p]) logActivity({ prayers: 1 });
+      update({ prayed: next, prayedHistory: { ...(s.prayedHistory || {}), [today]: next } });
+    } else update({ prayedHistory: { ...(s.prayedHistory || {}), [date]: next } });
+  };
+  const last7 = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(); d.setDate(d.getDate() - (6 - i)); const k = todayKey(d);
+    const rec = k === today ? s.prayed : (s.prayedHistory?.[k] || {});
+    return { k, n: prayers.filter(p => rec[p]).length };
+  });
   return (
-    <Screen title="Worship Tracker & Qada" sub="Honest counts · mercy for illness, travel and grief">
+    <Screen title="Worship Tracker & Qada" sub="Dated history · honest counts · mercy for illness, travel and grief">
+      <Card>
+        <H>{date === today ? `Today · ${date}` : date}</H>
+        <Row>
+          <Btn ghost label="‹ Previous day" onPress={() => shift(-1)} />
+          <Btn ghost label="Next day ›" onPress={() => shift(1)} />
+          {date !== today && <Btn ghost label="Back to today" onPress={() => setDate(today)} />}
+        </Row>
+        <Muted>Last 7 days: {last7.map(d => `${d.k.slice(5)} ${d.n}/5`).join(' · ')}</Muted>
+      </Card>
       {prayers.map(p => (
         <Card key={p}>
           <Row>
-            <Text style={{ fontWeight: '800', fontSize: 17 }}>{p}</Text>
-            <Btn
-              ghost={!s.prayed[p]}
-              label={s.prayed[p] ? 'Prayed ✓' : 'Mark prayed'}
-              onPress={() => { if (!s.prayed[p]) logActivity({ prayers: 1 }); update({ prayed: { ...s.prayed, [p]: !s.prayed[p] } }); }}
-            />
+            <Text style={{ fontWeight: '800', fontSize: 17, flex: 1 }}>{p}</Text>
+            <Btn ghost={!dayPrayed[p]} label={dayPrayed[p] ? 'Prayed ✓' : 'Mark prayed'} onPress={() => toggle(p)} />
           </Row>
           <Row>
             <P>Qada owed: {s.qada[p] || 0}</P>
-            <Btn ghost label="+1 owed" onPress={() => update({ qada: { ...s.qada, [p]: (s.qada[p] || 0) + 1 } })} />
-            <Btn ghost label="Made up" onPress={() => update({ qada: { ...s.qada, [p]: Math.max(0, (s.qada[p] || 0) - 1) } })} />
+            <Btn ghost label="+1 owed" onPress={() => update({ qada: { ...s.qada, [p]: (s.qada[p] || 0) + 1 }, qadaLog: [`${today} — ${p} qada +1 owed`, ...(s.qadaLog || [])].slice(0, 60) })} />
+            <Btn ghost label="Made up" onPress={() => { if ((s.qada[p] || 0) > 0) update({ qada: { ...s.qada, [p]: s.qada[p] - 1 }, qadaLog: [`${today} — ${p} qada made up`, ...(s.qadaLog || [])].slice(0, 60) }); }} />
           </Row>
         </Card>
       ))}
@@ -69,7 +90,10 @@ export function Tracker() {
           <Btn ghost label="Fasted" onPress={() => update({ fasts: Math.max(0, s.fasts - 1) })} />
         </Row>
       </Card>
-      <Muted>Prayed marks credit today's statistics (Me → Statistics). The toggle set itself is single-day in this MVP.</Muted>
+      {(s.qadaLog || []).length > 0 && (
+        <Card><H>Qada history</H>{s.qadaLog.slice(0, 10).map((l, i) => <P key={i}>{l}</P>)}</Card>
+      )}
+      <Muted>Only today's marks credit today's statistics; editing past days corrects history without inflating today.</Muted>
     </Screen>
   );
 }
@@ -131,23 +155,40 @@ export function Foundations() {
 export function Sadaqa() {
   const { s, update } = useApp();
   const [amt, setAmt] = useState('');
+  const [label, setLabel] = useState('');
+  const [q, setQ] = useState('');
+  const total = s.ledger.reduce((a, l) => a + l.amount, 0);
+  const list = s.ledger.map((l, i) => ({ ...l, i })).filter(l => !q || l.label.toLowerCase().includes(q.toLowerCase()));
   return (
     <Screen title="Sadaqa & Giving Ledger" sub="Quran Tayiba never holds funds — no custody, no commission">
       <Card>
         <H>Private giving ledger</H>
-        {s.ledger.length === 0 && <Muted>Nothing logged yet.</Muted>}
-        {s.ledger.map((l, i) => <P key={i}>{l.label}: AED {l.amount}</P>)}
-        <TextInput
-          value={amt} onChangeText={setAmt} placeholder="Amount AED" keyboardType="numeric"
-          accessibilityLabel="Sadaqa amount"
-          style={{ borderWidth: 1, borderRadius: 14, padding: 14, minHeight: 52 }}
-        />
-        <Btn
-          label="Log gift privately"
-          onPress={() => { if (+amt) update({ ledger: [...s.ledger, { label: 'Sadaqa', amount: +amt }] }); setAmt(''); }}
-        />
+        <P>Total logged privately: AED {total.toLocaleString()} · {s.ledger.length} entr{s.ledger.length === 1 ? 'y' : 'ies'}</P>
+        <TextInput value={q} onChangeText={setQ} placeholder="Search ledger…" accessibilityLabel="Search giving ledger"
+          style={{ borderWidth: 1, borderRadius: 14, padding: 14, minHeight: 52 }} />
+        {list.length === 0 && <Muted>Nothing logged yet.</Muted>}
+        {list.map(l => (
+          <Row key={l.i}>
+            <P style={{ flex: 1 }}>{l.label}: AED {l.amount.toLocaleString()}</P>
+            <Btn ghost label="Delete" onPress={() => update({ ledger: s.ledger.filter((_, x) => x !== l.i) })} />
+          </Row>
+        ))}
+        <TextInput value={label} onChangeText={setLabel} placeholder="Label (e.g. Masjid, food bank, family)…"
+          accessibilityLabel="Sadaqa label" style={{ borderWidth: 1, borderRadius: 14, padding: 14, minHeight: 52 }} />
+        <TextInput value={amt} onChangeText={setAmt} placeholder="Amount AED" keyboardType="numeric"
+          accessibilityLabel="Sadaqa amount" style={{ borderWidth: 1, borderRadius: 14, padding: 14, minHeight: 52 }} />
+        <Row>
+          <Btn label="Log gift privately" onPress={() => {
+            if (+amt) update({ ledger: [...s.ledger, { label: `${todayKey()} ${label.trim() || 'Sadaqa'}`, amount: +amt }] });
+            setAmt(''); setLabel('');
+          }} />
+          <Btn ghost label="Export ledger (share)" onPress={() => Share.share({
+            message: 'My private giving ledger (Quran Tayiba — amounts ' + (s.hideCounts ? 'hidden by Share Privacy' : 'shown by my choice') + '):\n' +
+              s.ledger.map(l => s.hideCounts ? `• ${l.label}` : `• ${l.label}: AED ${l.amount}`).join('\n'),
+          }).catch(() => {})} />
+        </Row>
       </Card>
-      <Muted>Vetted-partner giving links need charity verification + scholarly gate — not shipped as a placeholder button.</Muted>
+      <Muted>Vetted-partner giving links need charity verification + scholarly gate — not shipped as a placeholder button. This ledger records only what you gave elsewhere.</Muted>
     </Screen>
   );
 }
@@ -207,6 +248,20 @@ export function Settings() {
       <Card>
         <H>{t(s.language, 'privacy')}</H>
         <P>All data stays on this device (AsyncStorage). No account, no tracking. Export/delete tools are a release task.</P>
+      </Card>
+      <Card>
+        <H>Reading reminders</H>
+        <P>Daily khatmah wird reminder: {s.notif.khatmah ? `on at ${String(s.notif.hour).padStart(2, '0')}:${String(s.notif.minute).padStart(2, '0')}` : 'off'} · Friday Kahf reminder: {s.fridayReminder ? `on (Fri ${s.fridayReminderHour}:00)` : 'off'}.</P>
+        <Row>
+          <Btn ghost label="Khatmah reminder" onPress={() => go('Khatmah')} />
+          <Btn ghost label="Friday reminder" onPress={() => go('Friday')} />
+        </Row>
+        <Muted>Local notifications only, system sound; scheduling needs the iOS/Android app (web saves the preference).</Muted>
+      </Card>
+      <Card>
+        <H>Welcome & onboarding</H>
+        <P>Guest-first, no account wall. Replay the welcome cards any time.</P>
+        <Btn ghost label="Replay onboarding" onPress={() => update({ onboarded: false })} />
       </Card>
       <Card>
         <H>Internal QA</H>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row, Tile } from '../components/ui';
 import { AZKAR_SETS, RABBANA, NAMES, HADITH } from '../data/content';
@@ -138,11 +138,12 @@ export function Tasbih() {
           ))}
         </Row>
         <Muted>Streaks and milestones live in Me → Statistics. No streak-shame: missed days are met with mercy.</Muted>
+        <P>Istighfar lifetime journey: {s.istighfar.toLocaleString()} — {[100,1000,10000,100000].filter(m=>s.istighfar>=m).length ? `milestones reached: ${[100,1000,10000,100000].filter(m=>s.istighfar>=m).join(', ')}` : 'first milestone at 100'} · counter style: {s.counterStyle} (Me → Look &amp; Feel)</P>
       </Card>
       <TouchableOpacity onPress={tap} accessibilityRole="button" accessibilityLabel={`Count ${phrase.label}. Current ${c}`}>
         <ScriptureCard style={{ minHeight: 280, justifyContent: 'center', alignItems: 'center' }}>
           <Ar size={36}>{phrase.ar}</Ar>
-          <Text style={{ fontSize: 72, fontWeight: '800' }}>{c}</Text>
+          <Text style={{ fontSize: s.counterStyle === 'large' ? 96 : s.counterStyle === 'minimal' ? 48 : 72, fontWeight: s.counterStyle === 'minimal' ? '400' : '800' }}>{c}</Text>
           <P>{phrase.label} · round {Math.floor(c / target) + 1} · {c % target}/{target}</P>
           <Muted>Lifetime istighfar {s.istighfar.toLocaleString()} · all tasbih {s.tasbihTotal.toLocaleString()}</Muted>
         </ScriptureCard>
@@ -203,18 +204,38 @@ export function Hadith() {
 }
 
 export function Personal() {
-  const { s, update, theme } = useApp();
+  const { s, update, theme, go } = useApp();
   const [t, setT] = useState('');
+  const [q, setQ] = useState('');
   const add = (field: 'personalDuas' | 'lovedOnes' | 'customAzkar') => {
     if (!t.trim()) return;
     update({ [field]: [...s[field], t.trim()] } as any);
     setT('');
   };
+  const section = (title: string, field: 'personalDuas' | 'lovedOnes' | 'customAzkar', render: (d: string) => string) => (
+    <>
+      <H>{title}</H>
+      {s[field].map((d, i) => ({ d, i })).filter(({ d }) => !q || d.toLowerCase().includes(q.toLowerCase())).map(({ d, i }) => (
+        <Card key={i}>
+          <P>{render(d)}</P>
+          <Row>
+            {field === 'lovedOnes' && (
+              <Btn ghost label={s.duaDone?.[d] === todayKey() ? 'Prayed today ✓' : 'Mark prayed today'}
+                onPress={() => update({ duaDone: { ...(s.duaDone || {}), [d]: todayKey() } })} />
+            )}
+            <Btn ghost label="Share (your choice)" onPress={() => Share.share({ message: render(d) }).catch(() => {})} />
+            <Btn ghost label="Delete" onPress={() => update({ [field]: s[field].filter((_, x) => x !== i) } as any)} />
+          </Row>
+        </Card>
+      ))}
+      {s[field].length === 0 && <Muted>Nothing here yet.</Muted>}
+    </>
+  );
   return (
-    <Screen title="My Duas & Loved Ones" sub="Stored on this device only">
+    <Screen title="My Duas & Loved Ones" sub="Loved-ones dua files · stored on this device only">
       <TextInput
         value={t} onChangeText={setT} placeholder="Write a personal dua / loved one name…"
-        accessibilityLabel="Personal dua text"
+        accessibilityLabel="Personal dua text" multiline
         style={{ borderWidth: 1, borderColor: theme.border, borderRadius: 14, padding: 14, color: theme.text, minHeight: 52 }}
       />
       <Row>
@@ -222,12 +243,13 @@ export function Personal() {
         <Btn ghost label="Add loved one" onPress={() => add('lovedOnes')} />
         <Btn ghost label="Add custom dhikr" onPress={() => add('customAzkar')} />
       </Row>
-      <H>Personal duas</H>
-      {s.personalDuas.map((d, i) => <Card key={i}><P>{d}</P></Card>)}
-      <H>Loved ones</H>
-      {s.lovedOnes.map((d, i) => <Card key={i}><P>{d}</P></Card>)}
-      <H>Custom azkar</H>
-      {s.customAzkar.map((d, i) => <Card key={i}><P>{d}</P></Card>)}
+      <TextInput value={q} onChangeText={setQ} placeholder="Search duas & loved ones…" accessibilityLabel="Search personal duas"
+        style={{ borderWidth: 1, borderColor: theme.border, borderRadius: 14, padding: 14, color: theme.text, minHeight: 52 }} />
+      {section('Personal duas', 'personalDuas', d => d)}
+      {section('Loved ones — dua files', 'lovedOnes', d => `For ${d} — may Allah bless them.${s.duaDone?.[d] ? ` Last prayed ${s.duaDone[d]}.` : ''}`)}
+      {section('Custom azkar', 'customAzkar', d => d)}
+      <Btn ghost label="Journal & dua wall" onPress={() => go('Journal')} />
+      <Muted>Private by default: nothing here is shared, synced or analysed unless you tap Share.</Muted>
     </Screen>
   );
 }

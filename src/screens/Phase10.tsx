@@ -68,7 +68,8 @@ export function GroupKhatmah() {
   return (
     <Screen title="Group Khatmah" sub="Local circle · 30 ajza shared out · no accounts">
       <Card>
-        <H>{members.length ? `${doneCount} of 30 ajza marked read` : 'Add readers to share the 30 ajza'}</H>
+        <H>{members.length ? `${doneCount} of 30 ajza marked read (${Math.round(doneCount / 30 * 100)}%)` : 'Add readers to share the 30 ajza'}</H>
+        {doneCount === 30 && <P>Group khatmah complete — alhamdulillah. Start a new round when you are ready; dua al-khatm is in Hisn al-Muslim chapters.</P>}
         {members.map((n, i) => (
           <Card key={n}>
             <Row><P style={{ flex: 1, fontWeight: '800' }}>{n}</P>
@@ -88,6 +89,10 @@ export function GroupKhatmah() {
             message: 'Group Khatmah assignments:\n' + members.map((n, i) => `${n}: Juz ${juzFor(i).join(', ')}`).join('\n') + '\n— via Quran Tayiba',
           }).catch(() => {})} />
         )}
+        <Row>
+          {!!members.length && <Btn ghost label="Share progress" onPress={() => Share.share({ message: s.hideCounts ? 'Our group khatmah is under way — may Allah accept it. — via Quran Tayiba' : `Group Khatmah: ${doneCount}/30 ajza read. — via Quran Tayiba` }).catch(() => {})} />}
+          {doneCount > 0 && <Btn ghost label="New round (reset ticks)" onPress={() => update({ groupDone: {} })} />}
+        </Row>
         <Muted>Assignments are round-robin and kept on this device. Synced group khatmah needs accounts + moderation/safeguarding — gated, not claimed. Counts/totals are never shared beyond what you send above.</Muted>
       </Card>
     </Screen>

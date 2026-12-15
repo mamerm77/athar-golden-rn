@@ -55,6 +55,27 @@ export default function Home() {
         </Row>
       </ArchHero>
 
+      {!s.onboarded && (
+        <Card>
+          <H>Welcome to Quran Tayiba</H>
+          <P>Guest-first — no account, no ads, your data stays on this device. Five tabs: Home, Quran, Dhikr, Prayer, Me. Set your city and prayer method in Me → Settings, choose a design in Look &amp; Feel, and read the Mushaf or flowing reader from the Quran tab.</P>
+          <Row>
+            <Btn label="Start reading" onPress={() => { update({ onboarded: true }); go('Reader', { surah: s.lastReadSurah }); }} />
+            <Btn ghost label="Settings" onPress={() => { update({ onboarded: true }); go('Settings'); }} />
+            <Btn ghost label="Skip" onPress={() => update({ onboarded: true })} />
+          </Row>
+        </Card>
+      )}
+      <Card>
+        <H>Daily plan</H>
+        <P>{next.name} {next.time} next · {dueAzkar.label} due now · wird pages {s.khatmahStartPage}–{wirdEnd}{wirdDone ? ' done ✓' : ''} · continue {s.lastRead}</P>
+        <Muted>Blessed times today: Fajr {(t.Fajr || '').slice(0, 5)} · Maghrib {(t.Maghrib || '').slice(0, 5)} · last third of the night before Fajr — timings from Aladhan, method {s.prayerMethod}.</Muted>
+        <Row>
+          <Btn ghost label={dueAzkar.label} onPress={() => go('AzkarSet', { id: dueAzkar.id })} />
+          <Btn ghost label="Friday rhythm" onPress={() => go('Friday')} />
+          <Btn ghost label="Daily ayah archive" onPress={() => go('Archive')} />
+        </Row>
+      </Card>
       <Card>
         <H>Continue reading</H>
         <P>{s.lastRead}</P>
@@ -94,7 +115,7 @@ export default function Home() {
         )}
       </ScriptureCard>
 
-      <H>Today</H>
+      <H>Today{s.simpleMode ? ' · simple mode' : ''}</H>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         <Tile label="Quran" route="Quran" />
         <Tile label="Mushafs" route="Mushaf" />
@@ -111,14 +132,14 @@ export default function Home() {
         <Tile label="Friday" route="Friday" />
         <Tile label="Directory" route="Directory" />
         <Tile label="Events" route="Events" />
-        <Tile label="Halal Nearby" route="Nearby" />
+        {!s.simpleMode && <Tile label="Halal Nearby" route="Nearby" />}
         <Tile label="Focus Clock" route="DeskClock" />
-        <Tile label="Cards" route="ShareCards" />
+        {!s.simpleMode && <Tile label="Cards" route="ShareCards" />}
         <Tile label="Hifz Review" route="HifzReview" />
         <Tile label="Journal" route="Journal" />
         <Tile label="More" route="MoreTools" />
-        <Tile label="Family & More" route="Phase9" />
-        <Tile label="Plan Phase 10" route="Phase10" />
+        {!s.simpleMode && <Tile label="Family & More" route="Phase9" />}
+        {!s.simpleMode && <Tile label="Plan Phase 10" route="Phase10" />}
         <Tile label="Masjid Mode" route="MasjidMode" />
         <Tile label="Me" route="Me" />
       </View>

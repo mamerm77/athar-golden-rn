@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as Location from 'expo-location';
 import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row, Badge } from '../components/ui';
 import { useApp, todayKey } from '../store/AppContext';
 import { REGISTRY, REFUSED, RegFeature } from '../data/registry';
 import { fetchPrayer } from '../services/api';
-import { fetchHalal, HalalPlace, convertHtoG } from '../services/tools';
+import { fetchHalal, HalalPlace, convertHtoG, scheduleFridayReminder, scheduleEventReminder } from '../services/tools';
 
 // Phase 7 — Quran Tayiba master-plan alignment (144-feature registry).
 // Honesty rules (plan §0/§13/§14): Live/Partial open real screens; Planned
@@ -72,18 +72,56 @@ export function FeatureDoor({ params }: any) {
 
 // ---- Friday rhythm: Jumu'ah card + Kahf (Fri) / Mulk (night) ----
 export function Friday() {
-  const { go } = useApp();
-  const day = new Date().getDay(); // 5 = Friday
+  const { s, update, go } = useApp();
+  const [msg, setMsg] = useState('');
+  const day = new Date().getDay();
   const isFri = day === 5, isThuEve = day === 4;
+  // Week key = date of this week's Friday, so checklists persist per week.
+  const fri = new Date(); fri.setDate(fri.getDate() + ((5 - day + 7) % 7));
+  const wk = todayKey(fri);
+  const items: [string, string][] = [
+    ['kahf', 'Read Surah Al-Kahf (18) on Friday'],
+    ['jumuah', "Plan and attend Jumu'ah prayer"],
+    ['early', 'Arrive early, listen attentively'],
+    ['mulk', 'Read Surah Al-Mulk (67) at night'],
+    ['sleep', 'Before-sleeping azkar'],
+    ['dua', 'Make dua for family and the ummah'],
+  ];
+  const doneCount = items.filter(([k]) => s.fridayCheck[`${wk}:${k}`]).length;
+  const toggle = (k: string) => update({ fridayCheck: { ...s.fridayCheck, [`${wk}:${k}`]: !s.fridayCheck[`${wk}:${k}`] } });
+  const setReminder = async (on: boolean, hour: number) => {
+    update({ fridayReminder: on, fridayReminderHour: hour });
+    setMsg(await scheduleFridayReminder(on, hour));
+  };
   return (
     <Screen title="Friday Rhythm" sub={isFri ? "Today is Friday — Jumu'ah" : isThuEve ? "Thursday evening — Jumu'ah eve" : 'Weekly rhythm: Kahf on Friday, Mulk at night'}>
       <Card>
-        <H>{isFri ? "Jumu'ah today" : "Jumu'ah preparation"}</H>
+        <H>{isFri ? "Jumu'ah today" : isThuEve ? "Jumu'ah eve — tomorrow is Friday" : "Jumu'ah preparation"}</H>
         <P>Plan the Jumu'ah prayer, arrive early, and read Surah Al-Kahf (18) during Friday. Exact virtues and rulings: scholarly review pending — this card is a rhythm reminder, not a fatwa.</P>
         <Row>
           <Btn label="Read Al-Kahf (18)" onPress={() => go('Reader', { surah: 18 })} />
           <Btn ghost label="Prayer times" onPress={() => go('Prayer')} />
+          <Btn ghost label="Share Friday reminder" onPress={() => Share.share({ message: "Friday rhythm: Al-Kahf (18) today, Jumu'ah prayer, Al-Mulk (67) tonight. — via Quran Tayiba" }).catch(() => {})} />
         </Row>
+      </Card>
+      <Card>
+        <H>This week ({wk}) · {doneCount}/{items.length}</H>
+        {items.map(([k, label]) => (
+          <TouchableOpacity key={k} accessibilityRole="checkbox" accessibilityLabel={label}
+            accessibilityState={{ checked: !!s.fridayCheck[`${wk}:${k}`] }} onPress={() => toggle(k)}>
+            <P>{s.fridayCheck[`${wk}:${k}`] ? '✓ ' : '○ '}{label}</P>
+          </TouchableOpacity>
+        ))}
+        <Muted>Checklist is private, resets each week, and is never shared as a score.</Muted>
+      </Card>
+      <Card>
+        <H>Friday Kahf reminder</H>
+        <P>{s.fridayReminder ? `On — Thu 19:00 eve + Fri ${String(s.fridayReminderHour).padStart(2, '0')}:00 Al-Kahf (local notifications, system sound).` : 'Off.'}</P>
+        <Row>
+          {[7, 9, 12].map(h => <Btn key={h} ghost={s.fridayReminderHour !== h} label={`Fri ${h}:00`} onPress={() => setReminder(true, h)} />)}
+          <Btn ghost label={s.fridayReminder ? 'Turn reminder off' : 'Turn reminder on'} onPress={() => setReminder(!s.fridayReminder, s.fridayReminderHour)} />
+        </Row>
+        {!!msg && <Muted>{msg}</Muted>}
       </Card>
       <Card>
         <H>Nightly: Al-Mulk (67)</H>
@@ -93,49 +131,74 @@ export function Friday() {
           <Btn ghost label="Sleep azkar" onPress={() => go('AzkarSet', { id: 'sleep' })} />
         </Row>
       </Card>
-      <Card>
-        <H>Weekly rhythm</H>
-        <P>Friday: Al-Kahf + Jumu'ah. Every night: Al-Mulk + sleep azkar. Morning/evening azkar daily. No streaks, no shame — a missed week is simply resumed.</P>
-      </Card>
     </Screen>
   );
 }
 
 // ---- Daily ayah archive (past 14 days, same deterministic rotation) ----
 export function Archive() {
-  const { go } = useApp();
+  const { s, update, go } = useApp();
   const [items, setItems] = useState<any[]>([]);
   const [err, setErr] = useState('');
+  const [q, setQ] = useState('');
+  const [days, setDays] = useState(14);
   useEffect(() => {
+    let alive = true;
     (async () => {
-      try {
-        const out: any[] = [];
-        for (let back = 0; back < 14; back++) {
-          const dayNum = Math.floor((Date.now() - back * 86400000) / 86400000);
-          const global = (dayNum % 6236) + 1;
+      const out: any[] = [];
+      const cache = { ...(s.archiveCache || {}) };
+      let changed = false;
+      for (let back = 0; back < days; back++) {
+        const d = new Date(Date.now() - back * 86400000);
+        const key = todayKey(d);
+        const dayNum = Math.floor(d.getTime() / 86400000);
+        const global = (dayNum % 6236) + 1;
+        if (cache[key]) { out.push({ back, key, ...cache[key] }); continue; }
+        try {
           const [ar, en] = await Promise.all([
             fetch(`https://api.alquran.cloud/v1/ayah/${global}/quran-uthmani`).then(r => r.json()),
             fetch(`https://api.alquran.cloud/v1/ayah/${global}/en.sahih`).then(r => r.json()),
           ]);
-          out.push({ back, ar: ar.data.text, en: en.data.text, ref: `${ar.data.surah.englishName} ${ar.data.surah.number}:${ar.data.numberInSurah}`, surah: ar.data.surah.number });
-          setItems([...out]);
-        }
-      } catch { setErr('Could not load the archive — check connection and reopen.'); }
+          const item = { ar: ar.data.text, en: en.data.text, ref: `${ar.data.surah.englishName} ${ar.data.surah.number}:${ar.data.numberInSurah}`, surah: ar.data.surah.number, ayah: ar.data.numberInSurah };
+          cache[key] = item; changed = true;
+          out.push({ back, key, ...item });
+        } catch { if (alive) setErr('Some days could not load — cached days still show offline.'); }
+        if (alive) setItems([...out]);
+      }
+      // Keep at most 60 cached days.
+      const keys = Object.keys(cache).sort().slice(-60);
+      if (changed && alive) update({ archiveCache: Object.fromEntries(keys.map(k => [k, cache[k]])) });
+      if (alive) setItems([...out]);
     })();
-  }, []);
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [days]);
+  const list = items.filter(it => !q || `${it.ref} ${it.en} ${it.key}`.toLowerCase().includes(q.toLowerCase()));
   return (
-    <Screen title="Daily Ayah Archive" sub="Past 14 days · same rotation as Home · editorial review pending">
+    <Screen title="Daily Ayah Archive" sub={`Past ${days} days · same rotation as Home · cached on device for offline reading`}>
+      <TextInput value={q} onChangeText={setQ} placeholder="Search archive (reference or words)…" accessibilityLabel="Search daily ayah archive"
+        style={{ borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 48 }} />
+      <Row>{[7, 14, 30].map(d => <Btn key={d} ghost={days !== d} label={`${d} days`} onPress={() => setDays(d)} />)}</Row>
       {!!err && <Muted>{err}</Muted>}
-      {items.map(it => (
-        <ScriptureCard key={it.back}>
-          <Muted>{it.back === 0 ? 'Today' : `${it.back} day${it.back > 1 ? 's' : ''} ago`} · {it.ref}</Muted>
-          <Ar>{it.ar}</Ar>
-          <P>{it.en}</P>
-          <Btn ghost label="Open in reader" onPress={() => go('Reader', { surah: it.surah })} />
-        </ScriptureCard>
-      ))}
+      {list.map(it => {
+        const bm = `${it.surah}:${it.ayah}`;
+        return (
+          <ScriptureCard key={it.key}>
+            <Muted>{it.back === 0 ? 'Today' : `${it.back} day${it.back > 1 ? 's' : ''} ago`} · {it.key} · {it.ref}</Muted>
+            <Ar>{it.ar}</Ar>
+            <P>{it.en}</P>
+            <Row>
+              <Btn ghost label="Open in reader" onPress={() => go('Reader', { surah: it.surah })} />
+              <Btn ghost label={s.bookmarks.includes(bm) ? 'Bookmarked ✓' : 'Bookmark'}
+                onPress={() => update({ bookmarks: s.bookmarks.includes(bm) ? s.bookmarks.filter(b => b !== bm) : [...s.bookmarks, bm] })} />
+              <Btn ghost label="Share" onPress={() => Share.share({ message: `${it.ar}\n\n${it.en}\n\n— ${it.ref} · Saheeh International via Quran Tayiba` }).catch(() => {})} />
+            </Row>
+          </ScriptureCard>
+        );
+      })}
       {items.length === 0 && !err && <Muted>Loading…</Muted>}
-      <Muted>Translation: Saheeh International via AlQuran Cloud (licence check before release).</Muted>
+      {items.length > 0 && list.length === 0 && <Muted>No archived ayahs match that search.</Muted>}
+      <Muted>Translation: Saheeh International via AlQuran Cloud (licence check before release). Cached text stays on this device.</Muted>
     </Screen>
   );
 }
@@ -154,7 +217,9 @@ const EVENTS: { name: string; hDay: number; hMonth: number; note: string }[] = [
   { name: 'Eid al-Adha (10 Dhul-Hijjah)', hDay: 10, hMonth: 12, note: 'Moon-sighting dependent.' },
 ];
 export function Events() {
-  const { s, go } = useApp();
+  const { s, update, go } = useApp();
+  const [q, setQ] = useState('');
+  const [msg, setMsg] = useState('');
   const [hijri, setHijri] = useState<any>(null);
   const [dates, setDates] = useState<Record<string, string>>({});
   useEffect(() => {
@@ -176,13 +241,28 @@ export function Events() {
   }, [hijri]);
   return (
     <Screen title="Islamic Events" sub={hijri ? `Today: ${hijri.day} ${hijri.month.en} ${hijri.year} AH · estimates only, moon-sighting governs` : 'Loading Hijri date…'}>
-      {EVENTS.map(e => (
+      <TextInput value={q} onChangeText={setQ} placeholder="Search events…" accessibilityLabel="Search Islamic events"
+        style={{ borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 48 }} />
+      {!!msg && <Muted>{msg}</Muted>}
+      {EVENTS.filter(e => !q || e.name.toLowerCase().includes(q.toLowerCase())).map(e => {
+        const when = dates[e.name] ? new Date(dates[e.name].replace(/\s*\(.*\)\s*$/, '')) : null;
+        const inDays = when && !isNaN(when.getTime()) ? Math.round((when.getTime() - Date.now()) / 86400000) : null;
+        const reminded = (s.eventReminders || []).includes(e.name);
+        return (
         <Card key={e.name}>
           <H>{e.name}</H>
-          <P>Next: {dates[e.name] || '…'}</P>
+          <P>Next: {dates[e.name] || '…'}{inDays !== null ? ` · in about ${inDays} day${inDays === 1 ? '' : 's'} (estimate)` : ''}</P>
           <Muted>{e.note}</Muted>
+          <Row>
+            <Btn ghost label={reminded ? 'Reminder on ✓' : 'Remind me'} onPress={async () => {
+              if (reminded) { update({ eventReminders: s.eventReminders.filter(x => x !== e.name) }); setMsg(`Reminder preference removed for ${e.name}.`); }
+              else { update({ eventReminders: [...(s.eventReminders || []), e.name] }); setMsg(await scheduleEventReminder(e.name, dates[e.name] || '')); }
+            }} />
+            <Btn ghost label="Share" onPress={() => Share.share({ message: `${e.name} — next estimated ${dates[e.name] || 'date loading'} (moon-sighting governs). — via Quran Tayiba` }).catch(() => {})} />
+          </Row>
         </Card>
-      ))}
+        );
+      })}
       <Btn ghost label="Hijri calendar & converter" onPress={() => go('Hijri')} />
     </Screen>
   );
