@@ -22,6 +22,15 @@ export type State = {
   playlists: { id: string; name: string; items: string[] }[];
   downloads: Record<string, string>; // 'surah:<edition>:<n>' -> local file uri
   repeatAyah: number; // 1 = once; 0 = loop passage
+  // Phase 3: Tools / Khatmah / Athkar. Activity is credited only on real
+  // completion/taps (ATH-05 honest crediting — never on screen open).
+  favHisn: number[]; // Hisn chapter ids
+  favNames: number[];
+  activity: Record<string, { adhkar: number; tasbih: number; pages: number; verses: number; prayers: number }>;
+  khatmah: { days: number; startPage: number; startDate: string; done: string[]; history: { days: number; finishedOn: string }[] } | null;
+  tasbihGoal: number;
+  khatmahHistory: { days: number; finishedOn: string }[];
+  notif: { adhan: boolean; khatmah: boolean; hour: number; minute: number };
 };
 const init: State = {
   themeId: 'golden', bookmarks: [], notes: {}, marks: {}, prayed: {},
@@ -35,9 +44,14 @@ const init: State = {
   tafsirSource: 'qf:169', tafsirName: 'Ibn Kathir (Abridged)',
   reciterEdition: 'ar.alafasy', reciterName: 'Mishary Rashid Alafasy',
   playlists: [], downloads: {}, repeatAyah: 1,
+  favHisn: [], favNames: [], activity: {}, khatmah: null, tasbihGoal: 100, khatmahHistory: [],
+  notif: { adhan: false, khatmah: false, hour: 6, minute: 0 },
 };
+export const todayKey = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 type CtxValue = {
   s: State; update: (p: Partial<State>) => void; theme: ThemePack;
+  logActivity: (patch: Partial<State['activity'][string]>) => void;
   route: Route; go: (name: string, params?: any) => void;
   tab: string; setTab: (t: string) => void;
 };
@@ -58,8 +72,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return n;
     });
   const go = (name: string, params?: any) => setRoute({ name, params });
+  const logActivity = (patch: Partial<State['activity'][string]>) =>
+    setS(prev => {
+      const k = todayKey();
+      const cur = prev.activity[k] || { adhkar: 0, tasbih: 0, pages: 0, verses: 0, prayers: 0 };
+      const next = { ...cur };
+      (Object.keys(patch) as (keyof typeof cur)[]).forEach(key => { next[key] += patch[key] || 0; });
+      const n = { ...prev, activity: { ...prev.activity, [k]: next } };
+      AsyncStorage.setItem('athar-golden', JSON.stringify(n)).catch(() => {});
+      return n;
+    });
   return (
-    <Ctx.Provider value={{ s, update, theme: themeById(s.themeId), route, go, tab, setTab }}>
+    <Ctx.Provider value={{ s, update, theme: themeById(s.themeId), route, go, tab, setTab, logActivity }}>
       {children}
     </Ctx.Provider>
   );

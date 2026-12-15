@@ -36,17 +36,17 @@ Status key: **done** = works in this build · **partial** = real but incomplete 
 | Verse sync highlight + repeat ayah/passage/hizb/juz | partial | Playing ayah highlighted, auto-advance; Phase 2 repeat ayah ×3/×5 and loop passage in reader. Hizb/juz repeat ranges not yet |
 | Playlists / reading lists | done | Phase 2: create/delete playlists, add ayahs from reader, remove items, sequential playlist player with selected reciter, persisted |
 | Share ayah image/text/video | partial | Phase 2: share ayah as text (native sheet) and as original gold-frame image card (view capture + native share) from Ayah details. Verse-to-video = labelled placeholder (rendering + audio-export rights) |
-| Prayer times + adhan notifications | partial | Live Aladhan times, next-prayer countdown, Hijri, city/method settings. Adhan notifications need expo-notifications scheduling + device test; offline calculation (adhan lib) recommended |
-| Monthly timetable printable/shareable | placeholder | Generate from timings once offline calc lands |
+| Prayer times + adhan notifications | partial | Phase 3: live Aladhan times + local notification scheduling for next 7 days (expo-notifications, system default sound — no licensed adhan recording bundled; Expo Go limits labelled). Offline calculation + device test pending |
+| Monthly timetable printable/shareable | done | Phase 3: month view (Gregorian + Hijri + Fajr–Isha, today highlighted) with share-as-text table (`Tools.tsx Timetable`) |
 | Qibla compass | done* | Live location bearing + magnetometer heading (`Prayer.tsx Qibla`). *Needs real-device calibration test; web/simulator shows bearing only |
-| Qibla map + nearby mosques | licensed | Needs maps/places data licence; honestly absent from nav |
-| Morning/evening adhkar + counter + audio | partial | Seed sets with sources, tap counter, undo, completion, haptics. Full Hisn 132 chapters = licensed/proofread corpus; adhkar audio = licensed |
+| Qibla map + nearby mosques | partial | Phase 3: nearby mosques live from OpenStreetMap/Overpass (ODbL attribution in-app, distance-sorted, directions link, manual-location fallback). Map view + production-scale places provider still needed; public Overpass fair-use limits labelled |
+| Morning/evening adhkar + counter + audio | partial | Phase 3: full Hisn al-Muslim — all 132 chapters live from official hisnmuslim.com API (Arabic Noto Naskh, transliteration, translation, repeat counts, per-item audio, favourites, counter with progress, 6-day device cache, credited, not bundled). Per-entry grading is not supplied by the API (seed sets keep grading); scholarly proofread before release |
 | Digital tasbeeh, goals, streaks | done | Phrases, targets 33/99/100, rounds, lifetime totals persist, haptics. No streak-shame by design |
 | Hadith books | partial | 3 seed hadith with grading; 9 collections = licensed corpus |
-| 99 Names | partial | All 99 transliterations + search; meanings/virtues = sourced edition needed |
-| Hijri calendar | partial | Hijri date from Aladhan on Home/Prayer; full calendar/events not yet |
-| Khatmah plans 3d–1mo, reminders | partial | Plans 3–60d, daily wird pages, mark-done, persisted. Reminders + group khatmah next |
-| Reading/adhkar statistics, achievements | partial | Counts persist (istighfar, tasbih, bookmarks, tracker); stats screen + dated history next |
+| 99 Names | done | Phase 3: all 99 live from Aladhan (Arabic, transliteration, English meaning), search + favourites, credited |
+| Hijri calendar | done | Phase 3: month view with holidays + Gregorian↔Hijri converter (Aladhan), moon-sighting-may-differ note |
+| Khatmah plans 3d–1mo, reminders | partial | Phase 3: presets 3/5/7(Sahabah)/10/14/15/21/29/30 + custom 3–60, start-page resume, daily wird pages + juz ranges (604pp), catch-up/extend, history, daily local reminder. Group khatmah + dua al-khatm next |
+| Reading/adhkar statistics, achievements | done | Phase 3: dated activity log credited only on real completion/taps (ATH-05 honest crediting), today + last-7-days, streaks, milestones, lifetime totals (`Tools.tsx Statistics`) |
 | Qaida Noorania / kids alphabet | placeholder | Outline only in Learn; needs licensed curriculum |
 | Hajj & Umrah guide | placeholder | Not in nav; needs reviewed content |
 | Zakat calculator | done | 2.5% with debts; nisab live gold price + scholarly edge cases pending |
@@ -55,10 +55,11 @@ Status key: **done** = works in this build · **partial** = real but incomplete 
 | 27 languages | partial | EN/AR/UR preference saved; UI is English in MVP. Translation packs = content phase |
 | Free, no ads | done | No ads, no tracking, guest-first, on-device storage |
 | Books library (tafsir 82 / translations 160 in-app) | partial | Phase 2: Books screen in Quran tab — Quran editions / Tafsir / Translations / Hadith / Linguistics with live counts (124 translations, 26 tafsirs), search, selection wired to reader. Hadith collections + Golden-scale counts = licensed |
+| Muslim Tools hub | done | Phase 3: Tools hub (doors from Home/Prayer/Me) — Athkar, Khatmah, Tasbih, Qibla & Mosques, Timetable, Statistics, 99 Names, Hijri, Zakat, Ramadan; due-now azkar by clock |
 | Notifications hadith feed | placeholder | Needs corpus + notification scheduling |
-| Fajr alarm | placeholder | Design screen only, honestly labelled; scheduling + device test next |
+| Fajr alarm | partial | Prayer notification scheduling is real (Phase 3, default sound); wake-challenge design screen remains placeholder, device test needed |
 
-**Counts (38 rows): done 7 · partial 21 · placeholder 8 · licensed 2.** (Phase 2 delta: tafsir, word-by-word, share, Books moved to partial; playlists done.)
+**Counts (39 rows): done 12 · partial 19 · placeholder 7 · licensed 1.** (Phase 3 delta: Tools hub added done; timetable, 99 Names, Hijri, statistics → done; mosques licensed → partial via OSM; adhkar/khatmah/prayer-notifications much deeper but still partial on grading/group/device-test.)
 (Partial rows are mostly one licensed corpus or one scheduling/device pass
 away from done; nothing is presented as finished that is not.)
 
@@ -71,12 +72,12 @@ away from done; nothing is presented as finished that is not.)
 | Bookmarks / playlist / hifz / hide-verses | real | Persisted in AsyncStorage; playlist had no player (still true) |
 | Mushafs Hafs/Warsh/Fahd/Qaloon/Indo-Pak page view | placeholder | Sample Al-Fatihah text for every edition/page; positions persist. Honest label kept |
 | Azkar sets tap-to-count | partial | 5 seed sets (2–4 items each), not full Hisn; counter never completed (stuck on last item) — fixed with completion + undo |
-| 99 Names search | partial | 99 names real; meanings placeholder |
+| 99 Names | done | Phase 3: all 99 live from Aladhan (Arabic, transliteration, English meaning), search + favourites, credited |
 | Hadith with grading | partial | 3 seed hadith only |
 | Tasbih/istighfar | real | + targets/haptics/lifetime totals added |
 | Personal duas / loved ones / custom azkar | real | Persisted; "encrypted" claim removed (plain AsyncStorage) |
 | Prayer/Qibla modes | placeholder→done* | Was static Dubai bearing + emoji; now live location + magnetometer |
-| Fajr alarm / Ramadan | placeholder | UI only; now honestly labelled, removed from Home tiles |
+| Fajr alarm | partial | Prayer notification scheduling is real (Phase 3, default sound); wake-challenge design screen remains placeholder, device test needed |
 | Tracker/qada/fasting | real | Single-day prayed set (dated history pending) |
 | Khatmah planner | partial | Was stateless maths; now persisted plan + daily wird + mark-done |
 | Zakat calculator | real | Works; nisab price not live |
@@ -131,3 +132,27 @@ away from done; nothing is presented as finished that is not.)
   TTFs present in export assets.
 - Not verified: real device (Expo Go) — image-card capture/share sheet,
   MP3 download + offline playback, playlist queue, Arabic shaping at max size.
+
+## Phase 3 verification (2026-12-15)
+
+- **Merge check:** Amer reported Phase 2 PR #1 merged, but GitHub shows PR #1
+  still **open** and `main` at `d63ea73` (initial import); Phase 2 commit
+  `99af933` exists only on `phase2-books-audio`. Phase 3 is therefore stacked
+  on the Phase 2 branch; merging PR #1 first will shrink the Phase 3 diff.
+- Live APIs (status + counts only): hisnmuslim.com index 200 — **132 chapters**;
+  chapter 27 (morning/evening) 200 — 24 items with Arabic/transliteration/
+  translation/repeat/audio; Aladhan asmaAlHusna 200 — 99 names;
+  calendarByCity Dubai Dec 2026 200 — 31 days; gToHCalendar 200 — 31 days;
+  gToH 15-12-2026 → 6 Rajab 1448. Overpass mosques around Dubai: first query
+  502 (public instance busy — handled in-app with a retry message), retry 200.
+- Licence notes: hisnmuslim.com is the official Hisn al-Muslim site; the book
+  is distributed free with no formal open licence, so content is displayed/
+  streamed in-app with credit, cached ≤6 days, never bundled; per-entry
+  grading is not in the API and is labelled as such (seed sets keep grading;
+  athar-web `hisn-data.js` provenance was checked — Arabic-only, "verified
+  texts" note, no translation/grading — and was not reused). OSM data ODbL
+  with in-app attribution; Overpass public fair-use limits labelled.
+- `tsc --noEmit` pass. `expo export` web bundled (1.08 MB JS) + Android
+  bundled (2.15 MB Hermes).
+- Not verified: real device (Expo Go) — notification delivery/permission
+  flow, Hisn audio playback, mosque location permission, Arabic shaping.

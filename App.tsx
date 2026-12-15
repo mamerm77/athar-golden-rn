@@ -6,9 +6,10 @@ import Home from './src/screens/Home';
 import { Quran, Reader, Mushaf, Deck } from './src/screens/Quran';
 import { Books, AudioCatalogue, Playlists, AyahDetail } from './src/screens/Library';
 import { useFonts, NotoNaskhArabic_400Regular, NotoNaskhArabic_700Bold } from '@expo-google-fonts/noto-naskh-arabic';
-import { Dhikr, AzkarSet, Tasbih, Rabbana, Names, Hadith, Personal } from './src/screens/Dhikr';
+import { Dhikr, AzkarSet, Tasbih, Rabbana, Hadith, Personal } from './src/screens/Dhikr';
+import { Tools, Athkar, HisnChapter, Khatmah, Timetable, Mosques, Statistics, Names99, Hijri } from './src/screens/Tools';
 import { Prayer, Qibla, Fajr, Ramadan } from './src/screens/Prayer';
-import { Me, Tracker, Khatmah, Zakat, Calm, Foundations, Sadaqa, Settings } from './src/screens/Me';
+import { Me, Tracker, Zakat, Calm, Foundations, Sadaqa, Settings } from './src/screens/Me';
 import Designs from './src/screens/Designs';
 import { Index, Feature } from './src/screens/FeatureIndex';
 
@@ -33,7 +34,14 @@ function Shell() {
       case 'AzkarSet': return <AzkarSet params={route.params} />;
       case 'Tasbih': return <Tasbih />;
       case 'Rabbana': return <Rabbana />;
-      case 'Names': return <Names />;
+      case 'Names': return <Names99 />;
+      case 'Tools': return <Tools />;
+      case 'Athkar': return <Athkar />;
+      case 'HisnChapter': return <HisnChapter params={route.params} />;
+      case 'Timetable': return <Timetable />;
+      case 'Mosques': return <Mosques />;
+      case 'Statistics': return <Statistics />;
+      case 'Hijri': return <Hijri />;
       case 'Hadith': return <Hadith />;
       case 'Personal': return <Personal />;
       case 'Prayer': return <Prayer />;

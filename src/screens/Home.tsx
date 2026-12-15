@@ -104,6 +104,7 @@ export default function Home() {
         <Tile label="Ramadan" route="Ramadan" />
         <Tile label="Tracker" route="Tracker" />
         <Tile label="Sadaqa" route="Sadaqa" />
+        <Tile label="Tools" route="Tools" />
         <Tile label="Me" route="Me" />
       </View>
 

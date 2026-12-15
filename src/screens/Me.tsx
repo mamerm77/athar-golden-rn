@@ -16,8 +16,10 @@ export function Me() {
         <Btn label="Open tracker" onPress={() => go('Tracker')} />
       </Card>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        <Tile label="Tools" route="Tools" />
         <Tile label="Tracker" route="Tracker" />
         <Tile label="Khatmah" route="Khatmah" />
+        <Tile label="Statistics" route="Statistics" />
         <Tile label="Zakat" route="Zakat" />
         <Tile label="Calm" route="Calm" />
         <Tile label="Learn" route="Foundations" />
@@ -35,7 +37,7 @@ export function Me() {
 }
 
 export function Tracker() {
-  const { s, update } = useApp();
+  const { s, update, logActivity } = useApp();
   const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
   return (
     <Screen title="Worship Tracker & Qada" sub="Honest counts · mercy for illness, travel and grief">
@@ -46,7 +48,7 @@ export function Tracker() {
             <Btn
               ghost={!s.prayed[p]}
               label={s.prayed[p] ? 'Prayed ✓' : 'Mark prayed'}
-              onPress={() => update({ prayed: { ...s.prayed, [p]: !s.prayed[p] } })}
+              onPress={() => { if (!s.prayed[p]) logActivity({ prayers: 1 }); update({ prayed: { ...s.prayed, [p]: !s.prayed[p] } }); }}
             />
           </Row>
           <Row>
@@ -64,40 +66,7 @@ export function Tracker() {
           <Btn ghost label="Fasted" onPress={() => update({ fasts: Math.max(0, s.fasts - 1) })} />
         </Row>
       </Card>
-      <Muted>Note: prayed marks are a single-day set in this MVP; dated history lands with the stats pack.</Muted>
-    </Screen>
-  );
-}
-
-export function Khatmah() {
-  const { s, update } = useApp();
-  const days = s.khatmahDays;
-  const per = Math.ceil(604 / days);
-  const end = Math.min(604, s.khatmahStartPage + per - 1);
-  const today = new Date().toISOString().slice(0, 10);
-  const doneToday = s.khatmahDoneOn === today;
-  return (
-    <Screen title="Khatmah Planner" sub="Pick a pace · missed a day? Extend — never auto-escalate">
-      <Row>
-        {[3, 5, 7, 10, 14, 15, 21, 29, 30, 60].map(d => (
-          <Btn key={d} ghost={days !== d} label={`${d}d`} onPress={() => update({ khatmahDays: d })} />
-        ))}
-      </Row>
-      <Card>
-        <H>{days} days → ~{per} pages/day</H>
-        <P>
-          Today's wird: pages {s.khatmahStartPage}–{end} of 604
-          {doneToday ? ' · done today, alhamdulillah' : ''}
-        </P>
-        {!doneToday && (
-          <Btn
-            label="Mark today's wird done"
-            onPress={() => update({ khatmahDoneOn: today, khatmahStartPage: end >= 604 ? 1 : end + 1 })}
-          />
-        )}
-        <Btn ghost label="Restart from page 1" onPress={() => update({ khatmahStartPage: 1, khatmahDoneOn: '' })} />
-      </Card>
-      <Muted>Group khatmah, reminders and dua al-khatm: next phase (see PARITY.md).</Muted>
+      <Muted>Prayed marks credit today's statistics (Me → Statistics). The toggle set itself is single-day in this MVP.</Muted>
     </Screen>
   );
 }
