@@ -22,9 +22,11 @@ export function Me() {
         <Tile label="Statistics" route="Statistics" />
         <Tile label="Zakat" route="Zakat" />
         <Tile label="Calm" route="Calm" />
-        <Tile label="Learn" route="Foundations" />
+        <Tile label="Learn" route="Learn" />
         <Tile label="Sadaqa" route="Sadaqa" />
         <Tile label="My Duas" route="Personal" />
+        <Tile label="Offline Packs" route="Offline" />
+        <Tile label="Widgets" route="Widgets" />
         <Tile label="Settings" route="Settings" />
       </View>
       <Card>
@@ -169,11 +171,11 @@ export function Settings() {
       <Card>
         <H>Language</H>
         <Row>
-          {([['en', 'English'], ['ar', 'العربية'], ['ur', 'اردو']] as const).map(([code, label]) => (
+          {([['en', 'English'], ['ar', 'العربية'], ['ur', 'اردو'], ['id', 'Bahasa']] as const).map(([code, label]) => (
             <Btn key={code} ghost={s.language !== code} label={label} onPress={() => update({ language: code })} />
           ))}
         </Row>
-        <Muted>Preference saved. Full UI translation packs (Golden has 27 languages) are a licensed-content phase — interface is English in this MVP.</Muted>
+        <Muted>Arabic covers core screens with RTL layout; Urdu and Bahasa are partial core packs (labelled). Golden has 27 languages — each further pack needs native-speaker review. Restart may be needed for full RTL mirroring on device.</Muted>
       </Card>
       <Card>
         <H>Prayer location &amp; method</H>
@@ -189,7 +191,7 @@ export function Settings() {
       </Card>
       <Card>
         <H>Reader</H>
-        <P>Arabic size {s.readerFontSize} · adjust with A−/A+ in the reader. Noto Naskh Arabic bundling is a release task (ATH-01).</P>
+        <P>Arabic size {s.readerFontSize} · adjust with A−/A+ in the reader. Bundled Noto Naskh Arabic (OFL) since Phase 2.</P>
       </Card>
       <Card>
         <H>Privacy</H>

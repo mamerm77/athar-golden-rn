@@ -47,19 +47,20 @@ Status key: **done** = works in this build · **partial** = real but incomplete 
 | Hijri calendar | done | Phase 3: month view with holidays + Gregorian↔Hijri converter (Aladhan), moon-sighting-may-differ note |
 | Khatmah plans 3d–1mo, reminders | partial | Phase 3: presets 3/5/7(Sahabah)/10/14/15/21/29/30 + custom 3–60, start-page resume, daily wird pages + juz ranges (604pp), catch-up/extend, history, daily local reminder. Group khatmah + dua al-khatm next |
 | Reading/adhkar statistics, achievements | done | Phase 3: dated activity log credited only on real completion/taps (ATH-05 honest crediting), today + last-7-days, streaks, milestones, lifetime totals (`Tools.tsx Statistics`) |
-| Qaida Noorania / kids alphabet | placeholder | Outline only in Learn; needs licensed curriculum |
-| Hajj & Umrah guide | placeholder | Not in nav; needs reviewed content |
+| Qaida Noorania / kids alphabet | partial | Phase 4: 8 original Athar Qaida lessons (letters→harakat→joining→tanween→madd→sukoon→shadda→first tajweed) with examples, quizzes, progress; Kids alphabet cards (28 letters+words), letter quiz with stars, dot-tracing, short-surah memorisation doors, parent gate. No copied book text/artwork; letter audio + teacher/scholarly review pending |
+| Hajj & Umrah guide | partial | Phase 4: step-by-step Umrah (5) + Hajj (4) rites, persisted checklist, Tawaf/Sa'i counters, duas via Hisn library, sources cited + scholarly-caution note. Original explanatory text; scholar review before release |
 | Zakat calculator | done | 2.5% with debts; nisab live gold price + scholarly edge cases pending |
 | Ramadan fast tracker | partial | Make-up fasts in Tracker; Ramadan hub is labelled placeholder |
-| Widgets / Watch / TV / Spotlight | placeholder | Native targets — require Expo dev build / config plugins, not Expo Go |
-| 27 languages | partial | EN/AR/UR preference saved; UI is English in MVP. Translation packs = content phase |
+| Widgets / Watch / TV / Spotlight | placeholder | Phase 4 groundwork: deep links athar://surah/112 · prayer · khatmah · athkar · learn (wired in App.tsx), Expo config plugin + EAS profiles + original WidgetKit/Android-widget/Watch scaffolding in native-widgets/. UNVERIFIED: needs EAS dev build + Apple/Google accounts + hardware test; cannot run in Expo Go |
+| 27 languages | partial | Phase 4: i18n structure (src/i18n.ts) — Arabic core pack with RTL tab mirroring, Urdu + Indonesian partial core packs labelled in Settings, English fallback. Remaining 23 languages + full-screen coverage need native-speaker review |
 | Free, no ads | done | No ads, no tracking, guest-first, on-device storage |
 | Books library (tafsir 82 / translations 160 in-app) | partial | Phase 2: Books screen in Quran tab — Quran editions / Tafsir / Translations / Hadith / Linguistics with live counts (124 translations, 26 tafsirs), search, selection wired to reader. Hadith collections + Golden-scale counts = licensed |
 | Muslim Tools hub | done | Phase 3: Tools hub (doors from Home/Prayer/Me) — Athkar, Khatmah, Tasbih, Qibla & Mosques, Timetable, Statistics, 99 Names, Hijri, Zakat, Ramadan; due-now azkar by clock |
 | Notifications hadith feed | placeholder | Needs corpus + notification scheduling |
+| Offline pack manager | partial | Phase 4: Offline screen lists downloaded surah MP3s with real file sizes + delete, content-cache size + clear (keeps user data). Translation/tafsir offline packs still licence-bound |
 | Fajr alarm | partial | Prayer notification scheduling is real (Phase 3, default sound); wake-challenge design screen remains placeholder, device test needed |
 
-**Counts (39 rows): done 12 · partial 19 · placeholder 7 · licensed 1.** (Phase 3 delta: Tools hub added done; timetable, 99 Names, Hijri, statistics → done; mosques licensed → partial via OSM; adhkar/khatmah/prayer-notifications much deeper but still partial on grading/group/device-test.)
+**Counts (40 rows): done 12 · partial 22 · placeholder 5 · licensed 1.** (Phase 4 delta: Qaida/kids + Hajj/Umrah placeholder → partial with original content; offline pack manager row added partial; Arabic/Urdu/Indonesian i18n + deep links + widget scaffolding landed but widgets stay placeholder until dev-build/hardware verification. Phase 3: Tools hub done; timetable/99 Names/Hijri/statistics → done.)
 (Partial rows are mostly one licensed corpus or one scheduling/device pass
 away from done; nothing is presented as finished that is not.)
 
@@ -77,6 +78,7 @@ away from done; nothing is presented as finished that is not.)
 | Tasbih/istighfar | real | + targets/haptics/lifetime totals added |
 | Personal duas / loved ones / custom azkar | real | Persisted; "encrypted" claim removed (plain AsyncStorage) |
 | Prayer/Qibla modes | placeholder→done* | Was static Dubai bearing + emoji; now live location + magnetometer |
+| Offline pack manager | partial | Phase 4: Offline screen lists downloaded surah MP3s with real file sizes + delete, content-cache size + clear (keeps user data). Translation/tafsir offline packs still licence-bound |
 | Fajr alarm | partial | Prayer notification scheduling is real (Phase 3, default sound); wake-challenge design screen remains placeholder, device test needed |
 | Tracker/qada/fasting | real | Single-day prayed set (dated history pending) |
 | Khatmah planner | partial | Was stateless maths; now persisted plan + daily wird + mark-done |
@@ -104,7 +106,8 @@ away from done; nothing is presented as finished that is not.)
    LICENSE_FONT) and wired to all vowelled Arabic (`Ar` component, word-by-word).
    ATH-01 lesson: Amiri-first renders cascading/detached marks. Arabic shaping
    at max size still needs a real-device check.
-7. **Places/maps** for mosques + Qibla map; **curriculum** for Qaida/kids;
+7. **Places/maps** for mosques + Qibla map; **letter audio** recording for
+   Qaida/kids (original lessons written Phase 4, teacher review pending);
    **scholarly review** sign-off for all sacred content and calculators.
 
 ## Verification (2026-12-15, this machine)

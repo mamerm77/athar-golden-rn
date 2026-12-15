@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, Text, TouchableOpacity, Linking } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider, useApp } from './src/store/AppContext';
 import Home from './src/screens/Home';
@@ -11,6 +11,8 @@ import { Tools, Athkar, HisnChapter, Khatmah, Timetable, Mosques, Statistics, Na
 import { Prayer, Qibla, Fajr, Ramadan } from './src/screens/Prayer';
 import { Me, Tracker, Zakat, Calm, Foundations, Sadaqa, Settings } from './src/screens/Me';
 import Designs from './src/screens/Designs';
+import { Learn, Qaida, QaidaLesson, Kids, Hajj, Offline, Widgets } from './src/screens/Education';
+import { t, isRTL, StringKey } from './src/i18n';
 import { Index, Feature } from './src/screens/FeatureIndex';
 
 // Blueprint §3.1: five tabs, forever. Designs lives in Me → Look & Feel;
@@ -18,7 +20,26 @@ import { Index, Feature } from './src/screens/FeatureIndex';
 const TABS = ['Home', 'Quran', 'Dhikr', 'Prayer', 'Me'];
 
 function Shell() {
-  const { route, go, theme, tab, setTab } = useApp();
+  const { route, go, theme, tab, setTab, s } = useApp();
+  // Phase 4 deep links (Spotlight/shortcut groundwork): athar://surah/112,
+  // athar://prayer, athar://khatmah, athar://athkar, athar://learn, athar://qibla
+  useEffect(() => {
+    const handle = (url: string | null) => {
+      if (!url) return;
+      const m = url.replace(/^athar(golden)?:\/\//, '').split(/[/?#]/).filter(Boolean);
+      const [head, arg] = m;
+      if (head === 'surah' && arg) { setTab('Quran'); go('Reader', { surah: Number(arg) || 1 }); }
+      else if (head === 'prayer') { setTab('Prayer'); go('Prayer'); }
+      else if (head === 'qibla') { setTab('Prayer'); go('Qibla'); }
+      else if (head === 'khatmah') { setTab('Me'); go('Khatmah'); }
+      else if (head === 'athkar') { setTab('Dhikr'); go('Athkar'); }
+      else if (head === 'learn') { setTab('Me'); go('Learn'); }
+      else if (head === 'hajj') { setTab('Me'); go('Hajj'); }
+    };
+    Linking.getInitialURL().then(handle).catch(() => {});
+    const sub = Linking.addEventListener('url', e => handle(e.url));
+    return () => sub.remove();
+  }, []);
   const screen = () => {
     switch (route.name) {
       case 'Quran': return <Quran />;
@@ -56,6 +77,13 @@ function Shell() {
       case 'Foundations': return <Foundations />;
       case 'Sadaqa': return <Sadaqa />;
       case 'Settings': return <Settings />;
+      case 'Learn': return <Learn />;
+      case 'Qaida': return <Qaida />;
+      case 'QaidaLesson': return <QaidaLesson params={route.params} />;
+      case 'Kids': return <Kids />;
+      case 'Hajj': return <Hajj />;
+      case 'Offline': return <Offline />;
+      case 'Widgets': return <Widgets />;
       case 'Designs': return <Designs />; // reached via Me → Look & Feel only
       case 'Index': return <Index />; // internal QA only
       case 'Feature': return <Feature params={route.params} />;
@@ -68,7 +96,7 @@ function Shell() {
       {screen()}
       <View
         style={{
-          position: 'absolute', bottom: 0, left: 0, right: 0, flexDirection: 'row',
+          position: 'absolute', bottom: 0, left: 0, right: 0, flexDirection: isRTL(s.language) ? 'row-reverse' : 'row',
           backgroundColor: theme.deep, paddingTop: 8, paddingBottom: 22,
           borderTopWidth: 1, borderTopColor: theme.gold,
         }}>
@@ -78,7 +106,7 @@ function Shell() {
             <TouchableOpacity
               key={name}
               accessibilityRole="tab"
-              accessibilityLabel={name}
+              accessibilityLabel={t(s.language, name as StringKey)}
               accessibilityState={{ selected }}
               style={{ flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center' }}
               onPress={() => { setTab(name); go(name); }}>
@@ -93,7 +121,7 @@ function Shell() {
                 </Text>
               </View>
               <Text style={{ color: selected ? theme.gold : '#FFFFFF', fontSize: 11.5, fontWeight: '700', marginTop: 3 }}>
-                {name}
+                {t(s.language, name as StringKey)}
               </Text>
             </TouchableOpacity>
           );

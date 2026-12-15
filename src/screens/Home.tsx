@@ -105,6 +105,8 @@ export default function Home() {
         <Tile label="Tracker" route="Tracker" />
         <Tile label="Sadaqa" route="Sadaqa" />
         <Tile label="Tools" route="Tools" />
+        <Tile label="Learn" route="Learn" />
+        <Tile label="Hajj & Umrah" route="Hajj" />
         <Tile label="Me" route="Me" />
       </View>
 

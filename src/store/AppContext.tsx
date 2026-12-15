@@ -11,7 +11,7 @@ export type State = {
   ledger: { label: string; amount: number }[];
   lastRead: string; lastReadSurah: number; lastReadAyah: number;
   playlist: string[]; mushafPositions: Record<string, number>; journal: string[];
-  language: 'en' | 'ar' | 'ur'; city: string; country: string; prayerMethod: number;
+  language: 'en' | 'ar' | 'ur' | 'id'; city: string; country: string; prayerMethod: number;
   readerFontSize: number; khatmahDays: number; khatmahStartPage: number;
   khatmahDoneOn: string; tasbihTotal: number;
   // Phase 2: Books + Audio selections. Edition identifiers are AlQuran Cloud
@@ -31,6 +31,9 @@ export type State = {
   tasbihGoal: number;
   khatmahHistory: { days: number; finishedOn: string }[];
   notif: { adhan: boolean; khatmah: boolean; hour: number; minute: number };
+  // Phase 4: education progress (credited only on real completion/quiz answers)
+  qaidaDone: string[]; kidsStars: number;
+  hajjCheck: Record<string, boolean>; tawafCount: number; saiCount: number;
 };
 const init: State = {
   themeId: 'golden', bookmarks: [], notes: {}, marks: {}, prayed: {},
@@ -46,6 +49,7 @@ const init: State = {
   playlists: [], downloads: {}, repeatAyah: 1,
   favHisn: [], favNames: [], activity: {}, khatmah: null, tasbihGoal: 100, khatmahHistory: [],
   notif: { adhan: false, khatmah: false, hour: 6, minute: 0 },
+  qaidaDone: [], kidsStars: 0, hajjCheck: {}, tawafCount: 0, saiCount: 0,
 };
 export const todayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
