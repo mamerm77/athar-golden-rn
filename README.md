@@ -30,8 +30,15 @@ npm run typecheck   # tsc --noEmit — passing
 - Quran: 114-surah search, flowing reader (Uthmani + selectable translation +
   selectable reciter per-ayah audio, auto-advance, repeat ayah/passage),
   bookmarks, hifz marking, hide-verses, Arabic font size in bundled
-  Noto Naskh Arabic (OFL). Mushaf editions switcher with per-edition page
-  position (page images need a licence — labelled).
+  Noto Naskh Arabic (OFL). Mushaf: real 604-page Madani page reader
+  (Phase 6) rendering line-by-line text from Quran Foundation layout data —
+  RTL paging, thumbnail scrubber, jump surah/juz/page, hizb/rub markers,
+  tajweed colours, night/page colours, two-page spread, scroll mode,
+  tap-ayah bookmark/note. No page images (King Fahd licence not held);
+  Warsh/Qaloon/Indo-Pak labelled placeholders.
+- Languages (Phase 6): 12 core UI packs (en/ar/ur/id/tr/fr/ms/bn/hi/fa/ru/es,
+  48 keys, RTL ar/ur/fa, computed coverage in Settings; machine-assisted,
+  pending native review; Golden has 27).
 - Books (Quran tab): live library — Quran editions, 26 tafsirs, 124
   translations (AlQuran Cloud + Quran Foundation, licence labelled), Hadith
   collections (Phase 5) and Linguistics with named licence blockers.

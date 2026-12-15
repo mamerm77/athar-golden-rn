@@ -3,7 +3,8 @@ import { View, Text, TouchableOpacity, Linking } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider, useApp } from './src/store/AppContext';
 import Home from './src/screens/Home';
-import { Quran, Reader, Mushaf, Deck } from './src/screens/Quran';
+import { Quran, Reader, Deck } from './src/screens/Quran';
+import { Mushaf } from './src/screens/Mushaf';
 import { Books, AudioCatalogue, Playlists, AyahDetail } from './src/screens/Library';
 import { useFonts, NotoNaskhArabic_400Regular, NotoNaskhArabic_700Bold } from '@expo-google-fonts/noto-naskh-arabic';
 import { Dhikr, AzkarSet, Tasbih, Rabbana, Hadith, Personal } from './src/screens/Dhikr';
@@ -47,7 +48,7 @@ function Shell() {
     switch (route.name) {
       case 'Quran': return <Quran />;
       case 'Reader': return <Reader params={route.params} />;
-      case 'Mushaf': return <Mushaf />;
+      case 'Mushaf': return <Mushaf params={route.params} />;
       case 'Deck': return <Deck />;
       case 'Books':
       case 'Catalogue': return <Books />; // canonical home: Quran tab

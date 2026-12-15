@@ -11,7 +11,7 @@ export type State = {
   ledger: { label: string; amount: number }[];
   lastRead: string; lastReadSurah: number; lastReadAyah: number;
   playlist: string[]; mushafPositions: Record<string, number>; journal: string[];
-  language: 'en' | 'ar' | 'ur' | 'id'; city: string; country: string; prayerMethod: number;
+  language: 'en' | 'ar' | 'ur' | 'id' | 'tr' | 'fr' | 'ms' | 'bn' | 'hi' | 'fa' | 'ru' | 'es'; city: string; country: string; prayerMethod: number;
   readerFontSize: number; khatmahDays: number; khatmahStartPage: number;
   khatmahDoneOn: string; tasbihTotal: number;
   // Phase 2: Books + Audio selections. Edition identifiers are AlQuran Cloud
@@ -35,13 +35,23 @@ export type State = {
   qaidaDone: string[]; kidsStars: number;
   hajjCheck: Record<string, boolean>; tawafCount: number; saiCount: number;
   favHadith: string[]; // Phase 5: 'collection:number'
+  // Mushaf page reader (Hafs Madani). mushafPage 0 = unset (fall back to
+  // mushafPositions.hafs); mushafNight mirrors mushafBg === 'night'.
+  mushafPage: number;
+  mushafBg: 'cream' | 'white' | 'sepia' | 'night';
+  mushafNight: boolean;
+  mushafTajweed: boolean;
+  mushafMode: 'page' | 'scroll';
+  // Sync-ready reading position model (no backend yet): last writer wins by
+  // updatedAt when a sync service lands.
+  readingSync: { updatedAt: number; surah: number; ayah: number; page: number } | null;
 };
 const init: State = {
   themeId: 'golden', bookmarks: [], notes: {}, marks: {}, prayed: {},
   qada: { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 }, fasts: 0, istighfar: 0,
   personalDuas: [], customAzkar: [], lovedOnes: [], ledger: [],
   lastRead: 'Al-Faatiha 1:1', lastReadSurah: 1, lastReadAyah: 1, playlist: [],
-  mushafPositions: { hafs: 28, warsh: 18, fahd: 1, qaloon: 1, indopak: 1 }, journal: [],
+  mushafPositions: { hafs: 1, warsh: 1, fahd: 1, qaloon: 1, indopak: 1 }, journal: [],
   language: 'en', city: 'Dubai', country: 'United Arab Emirates', prayerMethod: 8,
   readerFontSize: 28, khatmahDays: 30, khatmahStartPage: 1, khatmahDoneOn: '', tasbihTotal: 0,
   translationEdition: 'en.sahih', translationName: 'Saheeh International',
@@ -51,6 +61,8 @@ const init: State = {
   favHisn: [], favNames: [], activity: {}, khatmah: null, tasbihGoal: 100, khatmahHistory: [],
   notif: { adhan: false, khatmah: false, hour: 6, minute: 0 },
   qaidaDone: [], kidsStars: 0, hajjCheck: {}, tawafCount: 0, saiCount: 0, favHadith: [],
+  mushafPage: 0, mushafBg: 'cream', mushafNight: false, mushafTajweed: false,
+  mushafMode: 'page', readingSync: null,
 };
 export const todayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

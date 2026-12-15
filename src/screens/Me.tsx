@@ -3,6 +3,7 @@ import { Text, TextInput, View } from 'react-native';
 import { Screen, Card, H, P, Muted, Btn, Row, Tile } from '../components/ui';
 import { useApp } from '../store/AppContext';
 import { FOUNDATIONS, CALM, SEERAH } from '../data/content';
+import { LANGS, TOTAL_KEYS, t } from '../i18n';
 
 export function Me() {
   const { go, s } = useApp();
@@ -162,20 +163,30 @@ export function Settings() {
     color: theme.text, minHeight: 52, backgroundColor: theme.card,
   } as const;
   return (
-    <Screen title="Settings" sub="Guest-first · no analytics · sacred content free">
+    <Screen title={t(s.language, 'settings')} sub="Guest-first · no analytics · sacred content free">
       <Card>
-        <H>Look &amp; Feel</H>
+        <H>{t(s.language, 'lookAndFeel')}</H>
         <P>Design pack: {theme.name}</P>
-        <Btn label="Choose design" onPress={() => go('Designs')} />
+        <Btn label={t(s.language, 'chooseDesign')} onPress={() => go('Designs')} />
       </Card>
       <Card>
-        <H>Language</H>
+        <H>{t(s.language, 'language')}</H>
         <Row>
-          {([['en', 'English'], ['ar', 'العربية'], ['ur', 'اردو'], ['id', 'Bahasa']] as const).map(([code, label]) => (
-            <Btn key={code} ghost={s.language !== code} label={label} onPress={() => update({ language: code })} />
+          {LANGS.map(({ code, label, rtl, coverage }) => (
+            <Btn
+              key={code}
+              ghost={s.language !== code}
+              label={`${label} · ${coverage}%${rtl ? ' · RTL' : ''}`}
+              onPress={() => update({ language: code })}
+            />
           ))}
         </Row>
-        <Muted>Arabic covers core screens with RTL layout; Urdu and Bahasa are partial core packs (labelled). Golden has 27 languages — each further pack needs native-speaker review. Restart may be needed for full RTL mirroring on device.</Muted>
+        <Muted>
+          {LANGS.length} languages here (English + {LANGS.length - 1} core packs) of Golden's 27. Coverage % is computed
+          from the {TOTAL_KEYS} core UI strings only — most in-app content is still English. Translations are
+          machine-assisted and pending native-speaker review. RTL: Arabic, Urdu, Persian; restart may be needed
+          for full RTL mirroring on device.
+        </Muted>
       </Card>
       <Card>
         <H>Prayer location &amp; method</H>
@@ -190,11 +201,11 @@ export function Settings() {
         </Row>
       </Card>
       <Card>
-        <H>Reader</H>
+        <H>{t(s.language, 'reader')}</H>
         <P>Arabic size {s.readerFontSize} · adjust with A−/A+ in the reader. Bundled Noto Naskh Arabic (OFL) since Phase 2.</P>
       </Card>
       <Card>
-        <H>Privacy</H>
+        <H>{t(s.language, 'privacy')}</H>
         <P>All data stays on this device (AsyncStorage). No account, no tracking. Export/delete tools are a release task.</P>
       </Card>
       <Card>
