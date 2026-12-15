@@ -112,6 +112,11 @@ export default function Home() {
         <Tile label="Directory" route="Directory" />
         <Tile label="Events" route="Events" />
         <Tile label="Halal Nearby" route="Nearby" />
+        <Tile label="Focus Clock" route="DeskClock" />
+        <Tile label="Cards" route="ShareCards" />
+        <Tile label="Hifz Review" route="HifzReview" />
+        <Tile label="Journal" route="Journal" />
+        <Tile label="More" route="MoreTools" />
         <Tile label="Me" route="Me" />
       </View>
 
