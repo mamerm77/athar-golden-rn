@@ -51,8 +51,8 @@ export function ShareCards() {
         <P>Assalamu alaikum — may Allah bless your day with light and ease.</P>
         <Btn label="Share greeting" onPress={() => share('Assalamu alaikum — may Allah bless your day with light and ease. — via Quran Tayiba')} /></Card>
       <Card><H>Share wird card</H>
-        <P>Today's wird: pages {s.khatmahStartPage}–{Math.min(604, s.khatmahStartPage + wirdPages - 1)} of the Mushaf. Join me in reading today.</P>
-        <Btn label="Share wird invitation" onPress={() => share(`Today's Quran wird: Mushaf pages ${s.khatmahStartPage}–${Math.min(604, s.khatmahStartPage + wirdPages - 1)}. Join me in reading today. — via Quran Tayiba`)} /></Card>
+        <P>{s.hideCounts ? "Today's wird is ready. Join me in reading today. (Page ranges hidden — Share Privacy.)" : `Today's wird: pages ${s.khatmahStartPage}–${Math.min(604, s.khatmahStartPage + wirdPages - 1)} of the Mushaf. Join me in reading today.`}</P>
+        <Btn label="Share wird invitation" onPress={() => share(s.hideCounts ? "Today's Quran wird is ready — join me in reading today. — via Quran Tayiba" : `Today's Quran wird: Mushaf pages ${s.khatmahStartPage}–${Math.min(604, s.khatmahStartPage + wirdPages - 1)}. Join me in reading today. — via Quran Tayiba`)} /></Card>
       <Card><H>Gift booklet</H>
         <P>Gift a reading plan: 7-day, 30-day khatmah, morning/evening azkar, Friday Kahf rhythm. PDF booklet generation is planned; share the plan as text today.</P>
         <Row>

@@ -117,6 +117,8 @@ export default function Home() {
         <Tile label="Hifz Review" route="HifzReview" />
         <Tile label="Journal" route="Journal" />
         <Tile label="More" route="MoreTools" />
+        <Tile label="Family & More" route="Phase9" />
+        <Tile label="Masjid Mode" route="MasjidMode" />
         <Tile label="Me" route="Me" />
       </View>
 
