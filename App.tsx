@@ -22,6 +22,7 @@ import { DeskClock, ShareCards, HifzReview, Journal, FocusMode, MoreTools } from
 import { Phase9Hub, FamilyCircle, Schools, RootGalaxy, TafsirLibrary, TasbihNotes, TimetablePdf, MasjidMode, LegacyLetters, TouchCloth, SharePrivacy } from './src/screens/Phase9';
 import { Phase10Hub, TopicColours, GroupKhatmah, MajlisQR, VisualQuran, LanguageDepth, WidgetDesigner, GiftPool, CalmSounds, CarTv } from './src/screens/Phase10';
 import { Phase12Hub } from './src/screens/Phase12';
+import { Phase13Hub, DecisionBrief, VoiceCommands, MutashabihatLab, MajlisStudio, CompanionStudio, CharityCheck, UserAudio, OfflinePlanner, LanguageRequests, RootLab, TajweedLab, StudyProgress, WidgetExport, VideoStudio, CatalogueHealth, MushafEditions, PrintStudio, ArQibla, HadithStudy, HisnPlan, QaidaReport, TopicLab } from './src/screens/Phase13';
 
 // Blueprint §3.1: five tabs, forever. Designs lives in Me → Look & Feel;
 // the Feature Index is an internal QA route, never shipped navigation.
@@ -45,6 +46,8 @@ function Shell() {
       else if (head === 'hajj') { setTab('Me'); go('Hajj'); }
       else if (head === 'hadith') { setTab('Dhikr'); go('Hadith'); }
       else if (head === 'search') { setTab('Quran'); go('Search'); }
+      else if (head === 'majlis') { setTab('Me'); go('MajlisStudio'); }
+      else if (head === 'voice') { setTab('Quran'); go('VoiceCommands'); }
     };
     Linking.getInitialURL().then(handle).catch(() => {});
     const sub = Linking.addEventListener('url', e => handle(e.url));
@@ -139,6 +142,29 @@ function Shell() {
       case 'CalmSounds': return <CalmSounds />;
       case 'CarTv': return <CarTv />;
       case 'Phase12': return <Phase12Hub />;
+      case 'Phase13': return <Phase13Hub />;
+      case 'DecisionBrief': return <DecisionBrief />;
+      case 'VoiceCommands': return <VoiceCommands />;
+      case 'MutashabihatLab': return <MutashabihatLab />;
+      case 'MajlisStudio': return <MajlisStudio />;
+      case 'CompanionStudio': return <CompanionStudio />;
+      case 'CharityCheck': return <CharityCheck />;
+      case 'UserAudio': return <UserAudio />;
+      case 'OfflinePlanner': return <OfflinePlanner />;
+      case 'LanguageRequests': return <LanguageRequests />;
+      case 'RootLab': return <RootLab />;
+      case 'TajweedLab': return <TajweedLab />;
+      case 'StudyProgress': return <StudyProgress />;
+      case 'WidgetExport': return <WidgetExport />;
+      case 'VideoStudio': return <VideoStudio />;
+      case 'CatalogueHealth': return <CatalogueHealth />;
+      case 'MushafEditions': return <MushafEditions />;
+      case 'PrintStudio': return <PrintStudio />;
+      case 'ArQibla': return <ArQibla />;
+      case 'HadithStudy': return <HadithStudy />;
+      case 'HisnPlan': return <HisnPlan />;
+      case 'QaidaReport': return <QaidaReport />;
+      case 'TopicLab': return <TopicLab />;
       default: return <Home />;
     }
   };

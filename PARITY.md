@@ -328,3 +328,75 @@ voice search depth; (4) accounts/sync/moderation — ethical donations
 vetted links, engagement pool, Majlis live, companion studio;
 (5) provider/data — offline-first full corpus, certified halal
 provenance. Real-device pass still pending app-wide.
+
+## Phase 13 — continue deepening Partial + decision brief (2026-12-15)
+Registry: **86 Live · 45 Partial · 5 Planned · 8 Gated · 23 Refused**
+(4 Partial→Live; gated/refused/planned untouched). Same promotion rule:
+only scoped behaviour complete in RN/web without licences, accounts,
+native shell or scholarly approval; evidence in each registry note.
+Promoted: Voice search (web speech where supported + typed commands
+everywhere, parser for surah/mushaf/qibla/prayer/athkar/hadith/khatmah/
+Friday/search, persisted history; native ASR labelled dev-build),
+Mutashabihat (computed finder + threshold + saved pairs/share + recall
+quiz/score), Majlis QR gather (local complete: code/QR/agenda/check-ins/
+share; synced live gated), Companion studio (local goal/check-in/weekly
+summary; no AI companion, sync needs accounts).
+Deepened without promotion: Charity Check due-diligence (ethical
+donations/gift pool), Your Audio user-import web (adhan/muezzin/ney-oud/
+Fajr/ruqyah), Offline Planner budget/readiness, Language Requests (+21),
+Root Lab (48 roots/favourites/quiz), Tajweed Lab rule cards, Study
+Progress (seerah/kids/pathways/Hajj/missed-rakah/mosque guide), Widget
+Export config JSON + deep-link tests (widgets/Watch/TV/car/Hijri icon/
+Spotlight), Video Studio web WebM export (real video file; native MP4
+pending), Catalogue Health live counts vs 200/60/70, Mushaf Editions
+comparison, Print Studio web print/PDF (timetable/gift booklet), AR
+Qibla web camera overlay + computed bearing, Hadith Study rotation,
+Hisn Plan, Qaida Report parent summary, Topic Lab live QSAC search.
+New Phase 13 hub + Home tile; deep links athar://majlis/CODE and
+athar://voice added.
+
+### Licence / review decision brief for Amer (Phase 13)
+Also in-app: Phase 13 → Decision Brief (tick when decided/assigned,
+shareable). Remaining Partial/Planned cannot finish in code alone:
+1. **Mushaf page images** — Amer → King Fahd Complex/publishers:
+   written licence per edition (Hafs/Warsh/Qaloon/Indo-Pak/Fahd), and
+   confirm Way2Quran redistribution permission before store release
+   (currently streamed/credited, licence unverified). Blocks Mushaf
+   editions, line-by-line, Qaloon/Nurani.
+2. **Catalogue licences** — Amer → publishers/reciter estates: per-title
+   stream/download/bundle terms to reach 200 reciters / 60 tafsir /
+   70 translations; current catalogues stream credited (cache ≤6 days).
+3. **Audio recordings** — Amer → muezzins/labels or commission originals:
+   adhan, muezzin library, ney/oud, special Fajr adhan, ruqyah.
+   Until then system sound + user-imported audio only.
+4. **Hadith English rights** — identify translators/rights holders per
+   collection in hadith-api dataset or replace with licensed translation
+   before commercial/store release.
+5. **Hisn grading/licence** — scholarly reviewer supplies/approves a
+   grading source; API has none and none is invented.
+6. **Morphology route (Amer decision)** — Quranic Arabic Corpus (GPL,
+   verbatim-only) vs MASAQ (CC BY-NC 3.0) vs QuranMorph (CC BY 4.0,
+   form-only). Blocks linguistics i'rab/morphology + full Root Galaxy.
+7. **Named scholarly reviewer** — Amer appoints; sign-off queue: seerah,
+   pathways, Hajj/Umrah, missed-rakah, mutashabihat presentation, topic
+   colours, tajweed, mosque guide, calculators, kids content.
+8. **Native-speaker reviewers** — 12 live packs first (ar/ur/bn/id/ms),
+   then 21 planned; Bangla/Bahasa/EN-AR-UR body depth. No unreviewed
+   machine translation of sacred content.
+9. **Safeguarding lead/policy** — kids stories, Qaida audio, schools,
+   and any future synced family/group/majlis. No child profiles/chat/
+   analytics (refused).
+10. **Apple/Google developer accounts + EAS dev build** — Amer enrols;
+    verifies widgets/Live Activities/Watch/TV/car, dynamic Hijri icon,
+    Spotlight, AR Qibla, closed-app adhan, native PDF, single-MP4
+    verse video, document-picker audio import.
+11. **Accounts/sync/moderation backend** — Amer product/budget decision
+    for vetted donation links, gift pool, majlis live, companion sync,
+    bookmark sync. No custody of funds, no unmoderated features.
+12. **Places provider + certified halal data** — OSM/Overpass stays
+    claim-labelled until a production provider/certifier feed exists.
+13. **Real-device pass** — 13 phases never on a phone; Expo Go first,
+    then dev build (notifications, compass, Arabic shaping, downloads,
+    share, paging, RTL, deep links, camera/mic permissions).
+Remaining Partial (45) blockers are exactly the groups above; remaining
+Planned (5): 3D island, QuranTV/Live, Qaloon, Nurani, linguistics.
