@@ -12,6 +12,7 @@ import { Prayer, Qibla, Fajr, Ramadan } from './src/screens/Prayer';
 import { Me, Tracker, Zakat, Calm, Foundations, Sadaqa, Settings } from './src/screens/Me';
 import Designs from './src/screens/Designs';
 import { Learn, Qaida, QaidaLesson, Kids, Hajj, Offline, Widgets } from './src/screens/Education';
+import { HadithLibrary, HadithCollection, HadithSection, QuranSearch, TopicDetail, VerseVideo } from './src/screens/Phase5';
 import { t, isRTL, StringKey } from './src/i18n';
 import { Index, Feature } from './src/screens/FeatureIndex';
 
@@ -35,6 +36,8 @@ function Shell() {
       else if (head === 'athkar') { setTab('Dhikr'); go('Athkar'); }
       else if (head === 'learn') { setTab('Me'); go('Learn'); }
       else if (head === 'hajj') { setTab('Me'); go('Hajj'); }
+      else if (head === 'hadith') { setTab('Dhikr'); go('Hadith'); }
+      else if (head === 'search') { setTab('Quran'); go('Search'); }
     };
     Linking.getInitialURL().then(handle).catch(() => {});
     const sub = Linking.addEventListener('url', e => handle(e.url));
@@ -63,7 +66,13 @@ function Shell() {
       case 'Mosques': return <Mosques />;
       case 'Statistics': return <Statistics />;
       case 'Hijri': return <Hijri />;
-      case 'Hadith': return <Hadith />;
+      case 'Hadith': return <HadithLibrary />;
+      case 'HadithSeed': return <Hadith />;
+      case 'HadithCollection': return <HadithCollection params={route.params} />;
+      case 'HadithSection': return <HadithSection params={route.params} />;
+      case 'Search': return <QuranSearch />;
+      case 'TopicDetail': return <TopicDetail params={route.params} />;
+      case 'VerseVideo': return <VerseVideo params={route.params} />;
       case 'Personal': return <Personal />;
       case 'Prayer': return <Prayer />;
       case 'Qibla': return <Qibla />;

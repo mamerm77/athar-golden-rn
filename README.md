@@ -34,11 +34,12 @@ npm run typecheck   # tsc --noEmit — passing
   position (page images need a licence — labelled).
 - Books (Quran tab): live library — Quran editions, 26 tafsirs, 124
   translations (AlQuran Cloud + Quran Foundation, licence labelled), Hadith
-  and Linguistics sections with honest placeholders.
+  collections (Phase 5) and Linguistics with named licence blockers.
 - Audio (Quran tab): 190 reciter editions by category, full-surah streaming
   and MP3 download to device, playlists (create/add/remove/play).
-- Ayah details: translation, tafsir, word-by-word meanings, share as text or
-  gold-frame image card.
+- Ayah details: translation, tafsir, word-by-word meanings, computed
+  mutashabihat (similar verses, validated), share text/image card, Verse
+  video animated card + recitation (MP4 mux = dev-build scaffold).
 - Dhikr: azkar seed sets with sourced items + **full Hisn al-Muslim library**
   (all 132 chapters live from the official hisnmuslim.com API: Arabic,
   transliteration, translation, repeat counts, per-item audio, favourites,
@@ -66,13 +67,18 @@ npm run typecheck   # tsc --noEmit — passing
 - Widgets/Watch groundwork (Phase 4): config plugin, EAS profiles and
   native scaffolding in native-widgets/ — needs a dev build + developer
   accounts, unverified in Expo Go (see PARITY.md).
+- Hadith (Phase 5): 10 collections live via hadith-api CDN (Unlicense
+  project, streamed) — books/chapters, Arabic+English, search, favourites,
+  grades where supplied. Search & Topics (Phase 5): Surah/Text/Topics modes,
+  338 QSAC topics (CC BY 4.0) with domain colours.
 - Everything persists on-device (AsyncStorage). No account, no ads, no tracking.
 
 ## Honest placeholders (labelled in-app)
 
 Mushaf page images, Golden-scale catalogues (82 tafsir / 160 translations /
-200+ reciters offline), hadith collections, grammar/morphology/rhetoric,
-mutashabihat, verse-to-video, Hisn per-entry grading (not in the official
+200+ reciters offline), grammar/morphology (QAC GPL verbatim-only; MASAQ
+CC BY-NC; QuranMorph CC BY download-form), rhetoric/asbab datasets,
+single-MP4 verse video (native encoder dev build), Hisn per-entry grading (not in the official
 API), licensed adhan recordings (notifications use the system sound),
 Fajr wake-challenge, Ramadan hub, widgets/Watch (scaffolded, dev-build pending), halal data, Qaida letter
 audio, group khatmah.

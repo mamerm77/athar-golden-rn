@@ -1,0 +1,306 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, Share, Platform, Animated } from 'react-native';
+import { Audio } from 'expo-av';
+import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+import ViewShot, { captureRef } from 'react-native-view-shot';
+import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row, Badge } from '../components/ui';
+import { SURAHS } from '../data/surahs';
+import {
+  HADITH_COLLECTIONS, HadithItem, fetchHadithSections, fetchHadithSection, searchHadith,
+  searchTopics, fetchTopic, topicColour, searchQuranText, Topic, TopicAyah, TextHit,
+} from '../services/phase5';
+import { ayahAudioUrl } from '../services/catalog';
+import { useApp } from '../store/AppContext';
+
+// Phase 5 — Hadith collections, Quran search (Surah/Text/Topics), verse video.
+// Licence labels are in-app per source; see services/phase5.ts + PARITY.md.
+
+const inputStyle = (theme: any) => ({
+  backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1,
+  borderRadius: 14, padding: 14, color: theme.text, minHeight: 52,
+});
+
+export function HadithLibrary() {
+  const { go, s } = useApp();
+  return (
+    <Screen title="Hadith" sub="10 collections live · Arabic + English · grading only where the source supplies it">
+      <Muted>
+        Source: fawazahmed0/hadith-api dataset via jsDelivr CDN (project under The Unlicense),
+        streamed in-app and never bundled. English translators are not named in the dataset —
+        a per-translation rights check and scholarly proofread are required before store release.
+        Sunnah.com is not used (its API needs a requested key and forbids copying whole books).
+      </Muted>
+      {!!s.favHadith.length && <Card><H>Favourites ({s.favHadith.length})</H><Muted>{s.favHadith.join(' · ')}</Muted></Card>}
+      {HADITH_COLLECTIONS.map(c => (
+        <TouchableOpacity key={c.id} onPress={() => go('HadithCollection', { collection: c.id })}
+          accessibilityRole="button" accessibilityLabel={`Open ${c.name}`}>
+          <Card><H>{c.name}</H><Muted>{c.note}</Muted></Card>
+        </TouchableOpacity>
+      ))}
+      <Btn ghost label="Seed selection (graded)" onPress={() => go('HadithSeed')} />
+    </Screen>
+  );
+}
+
+export function HadithCollection({ params }: any) {
+  const collection: string = params?.collection || 'bukhari';
+  const meta = HADITH_COLLECTIONS.find(c => c.id === collection);
+  const { go, theme } = useApp();
+  const [sections, setSections] = useState<{ n: number; name: string }[]>([]);
+  const [q, setQ] = useState('');
+  const [results, setResults] = useState<HadithItem[] | null>(null);
+  const [busy, setBusy] = useState('');
+  useEffect(() => { fetchHadithSections(collection).then(setSections).catch(() => setBusy('Could not load books. Check your connection.')); }, [collection]);
+  const search = async () => {
+    setBusy('Searching the full collection…');
+    try { setResults(await searchHadith(collection, q)); setBusy(''); }
+    catch { setBusy('Search failed. Check your connection.'); }
+  };
+  return (
+    <Screen title={meta?.name ?? collection} sub="Books/chapters · full-text English search · Arabic + English per hadith">
+      <Row>
+        <TextInput value={q} onChangeText={setQ} placeholder="Search this collection (English)…"
+          accessibilityLabel="Search hadith" style={{ ...inputStyle(theme), flex: 1 }} />
+        <Btn label="Search" onPress={search} />
+      </Row>
+      {!!busy && <Muted>{busy}</Muted>}
+      {results !== null && (
+        <>
+          <H>{results.length} results{results.length === 40 ? ' (first 40)' : ''}</H>
+          {results.map(h => <HadithCard key={h.number} collection={collection} h={h} />)}
+          <Btn ghost label="Back to books" onPress={() => setResults(null)} />
+        </>
+      )}
+      {results === null && sections.map(sec => (
+        <TouchableOpacity key={sec.n} accessibilityRole="button" accessibilityLabel={`Book ${sec.n} ${sec.name}`}
+          onPress={() => go('HadithSection', { collection, section: sec.n, sectionName: sec.name })}>
+          <Card><P>Book {sec.n}. {sec.name}</P></Card>
+        </TouchableOpacity>
+      ))}
+      {results === null && sections.length === 0 && !busy && <P>Loading books…</P>}
+    </Screen>
+  );
+}
+
+function HadithCard({ collection, h }: { collection: string; h: HadithItem }) {
+  const { s, update } = useApp();
+  const key = `${collection}:${h.number}`;
+  const fav = s.favHadith.includes(key);
+  const name = HADITH_COLLECTIONS.find(c => c.id === collection)?.name ?? collection;
+  return (
+    <ScriptureCard>
+      <Row><Badge label={`${name} ${h.number}`} /><Muted> Book {h.book}, Hadith {h.inBook}</Muted></Row>
+      {!!h.ar && <Ar size={22}>{h.ar}</Ar>}
+      <P>{h.en}</P>
+      {h.grades.length > 0
+        ? h.grades.map((g, i) => <Muted key={i}>Grade: {g.grade} — {g.name}</Muted>)
+        : <Muted>No grade supplied by this dataset for this entry — none invented.</Muted>}
+      <Row>
+        <Btn ghost label={fav ? 'Favourited' : 'Favourite'} onPress={() =>
+          update({ favHadith: fav ? s.favHadith.filter(f => f !== key) : [...s.favHadith, key] })} />
+        <Btn ghost label="Share" onPress={() =>
+          Share.share({ message: `${h.en}\n\n— ${name} ${h.number} (Book ${h.book}, Hadith ${h.inBook})\nShared from ATHAR` }).catch(() => {})} />
+      </Row>
+    </ScriptureCard>
+  );
+}
+
+export function HadithSection({ params }: any) {
+  const collection: string = params?.collection || 'bukhari';
+  const section: number = params?.section || 1;
+  const [items, setItems] = useState<HadithItem[]>([]);
+  const [error, setError] = useState('');
+  const [shown, setShown] = useState(20);
+  useEffect(() => {
+    fetchHadithSection(collection, section).then(setItems)
+      .catch(() => setError('Could not load this book. Check your connection.'));
+  }, [collection, section]);
+  return (
+    <Screen title={`Book ${section}`} sub={params?.sectionName ?? ''}>
+      {!!error && <Card><P>{error}</P></Card>}
+      {items.length === 0 && !error && <P>Loading hadith…</P>}
+      <Muted>{items.length} hadith in this book · Arabic + English streamed from hadith-api dataset (Unlicense project; translation rights check pending)</Muted>
+      {items.slice(0, shown).map(h => <HadithCard key={h.number} collection={collection} h={h} />)}
+      {shown < items.length && <Btn label={`Show more (${items.length - shown} left)`} onPress={() => setShown(shown + 20)} />}
+    </Screen>
+  );
+}
+
+// ---------- Quran search: Surah / Text / Topics ----------
+export function QuranSearch() {
+  const { go, theme } = useApp();
+  const [mode, setMode] = useState<'Surah' | 'Text' | 'Topics'>('Text');
+  const [q, setQ] = useState('');
+  const [hits, setHits] = useState<TextHit[]>([]);
+  const [total, setTotal] = useState(0);
+  const [topics, setTopics] = useState<Topic[]>([]);
+  const [busy, setBusy] = useState('');
+  const run = async () => {
+    if (q.trim().length < 2) return;
+    setBusy('Searching…');
+    try {
+      if (mode === 'Text') { const r = await searchQuranText(q); setHits(r.hits); setTotal(r.total); }
+      if (mode === 'Topics') setTopics(await searchTopics(q));
+      setBusy('');
+    } catch { setBusy('Search failed. Check your connection.'); }
+  };
+  const surahs = SURAHS.filter(x => x.name.toLowerCase().includes(q.toLowerCase()) || String(x.n) === q.trim());
+  return (
+    <Screen title="Search" sub="Surah · Quran text · Topics (338 QSAC topics, CC BY 4.0) ">
+      <Row>{(['Surah', 'Text', 'Topics'] as const).map(m =>
+        <Btn key={m} ghost={mode !== m} label={m} onPress={() => setMode(m)} />)}</Row>
+      <Row>
+        <TextInput value={q} onChangeText={setQ}
+          placeholder={mode === 'Topics' ? 'Search topics — patience, mercy…' : mode === 'Text' ? 'Search Quran text / translation…' : 'Search surah name or number…'}
+          accessibilityLabel="Search" style={{ ...inputStyle(theme), flex: 1 }} />
+        {mode !== 'Surah' && <Btn label="Search" onPress={run} />}
+      </Row>
+      {!!busy && <Muted>{busy}</Muted>}
+      {mode === 'Surah' && surahs.map(x => (
+        <TouchableOpacity key={x.n} onPress={() => go('Reader', { surah: x.n })} accessibilityRole="button">
+          <Card><P>{x.n}. {x.name}</P><Muted>{x.ayahs} ayahs · Juz {x.juz}</Muted></Card>
+        </TouchableOpacity>
+      ))}
+      {mode === 'Text' && hits.length > 0 && <Muted>{total} results via Quran Foundation search (displayed in-app) — showing {hits.length}</Muted>}
+      {mode === 'Text' && hits.map(h => (
+        <TouchableOpacity key={`${h.surah}:${h.ayah}`} accessibilityRole="button"
+          onPress={() => go('AyahDetail', { surah: h.surah, ayah: h.ayah, ar: h.ar, en: h.translation })}>
+          <ScriptureCard>
+            <Badge label={`${SURAHS[h.surah - 1].name} ${h.surah}:${h.ayah}`} />
+            <Ar size={24}>{h.ar}</Ar>
+            {!!h.translation && <P>{h.translation}</P>}
+          </ScriptureCard>
+        </TouchableOpacity>
+      ))}
+      {mode === 'Topics' && topics.map(t => (
+        <TouchableOpacity key={t.slug} onPress={() => go('TopicDetail', { slug: t.slug })} accessibilityRole="button">
+          <Card>
+            <Row>
+              <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: topicColour(t.domain), marginRight: 8 }} />
+              <H>{t.name}</H>
+            </Row>
+            <P>{t.description}</P>
+            <Muted>{t.domain} · {t.category} · {t.count} ayahs · QSAC annotation (CC BY 4.0, LLM-assisted + human review)</Muted>
+          </Card>
+        </TouchableOpacity>
+      ))}
+    </Screen>
+  );
+}
+
+export function TopicDetail({ params }: any) {
+  const { go } = useApp();
+  const [topic, setTopic] = useState<Topic | null>(null);
+  const [ayahs, setAyahs] = useState<TopicAyah[]>([]);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    fetchTopic(params?.slug || 'patience')
+      .then(r => { setTopic(r.topic); setAyahs(r.ayahs); })
+      .catch(() => setError('Could not load this topic. Check your connection.'));
+  }, [params?.slug]);
+  return (
+    <Screen title={topic?.name ?? 'Topic'} sub={topic ? `${topic.domain} · ${topic.category} · ${topic.count} ayahs` : ''}>
+      {!!error && <Card><P>{error}</P></Card>}
+      {!!topic && (
+        <Card>
+          <Row>
+            <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: topicColour(topic.domain), marginRight: 8 }} />
+            <P>{topic.description}</P>
+          </Row>
+          <Muted>Topic colour is Athar's domain palette. Annotations: QSAC via islamic.app API (CC BY 4.0; LLM-assisted + human review — scholarly review pending). Showing first {ayahs.length} ayahs.</Muted>
+        </Card>
+      )}
+      {ayahs.map(a => (
+        <TouchableOpacity key={`${a.surah}:${a.ayah}`} accessibilityRole="button"
+          onPress={() => go('AyahDetail', { surah: a.surah, ayah: a.ayah, ar: a.text })}>
+          <ScriptureCard>
+            <Badge label={`${a.surahName} ${a.surah}:${a.ayah}`} />
+            <Ar size={24}>{a.text}</Ar>
+          </ScriptureCard>
+        </TouchableOpacity>
+      ))}
+    </Screen>
+  );
+}
+
+// ---------- Verse-to-video (honest Expo Go export) ----------
+export function VerseVideo({ params }: any) {
+  const { s, theme } = useApp();
+  const surah: number = params?.surah || 1;
+  const ayah: number = params?.ayah || 1;
+  const ar: string = params?.ar || '';
+  const en: string = params?.en || '';
+  const global: number = params?.global || ayah;
+  const ref = `${SURAHS[surah - 1].name} ${surah}:${ayah}`;
+  const fade = useRef(new Animated.Value(0)).current;
+  const shotRef = useRef<ViewShot>(null);
+  const soundRef = useRef<Audio.Sound | null>(null);
+  const [status, setStatus] = useState('');
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    Animated.loop(Animated.sequence([
+      Animated.timing(fade, { toValue: 1, duration: 1600, useNativeDriver: true }),
+      Animated.delay(2400),
+      Animated.timing(fade, { toValue: 0.25, duration: 1200, useNativeDriver: true }),
+    ])).start();
+    return () => { soundRef.current?.unloadAsync().catch(() => {}); };
+  }, []);
+  const play = async () => {
+    try {
+      await soundRef.current?.unloadAsync().catch(() => {});
+      const { sound } = await Audio.Sound.createAsync(
+        { uri: ayahAudioUrl(s.reciterEdition, global) }, { shouldPlay: true });
+      soundRef.current = sound;
+      setPlaying(true);
+      sound.setOnPlaybackStatusUpdate(st => { if (st.isLoaded && st.didJustFinish) setPlaying(false); });
+    } catch { setStatus('Could not play recitation. Check your connection.'); }
+  };
+  const shareCard = async () => {
+    try {
+      if (Platform.OS === 'web') { setStatus('Card export needs the mobile app.'); return; }
+      const uri = await captureRef(shotRef, { format: 'png', quality: 1 });
+      if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'image/png' });
+    } catch { setStatus('Could not export the card.'); }
+  };
+  const shareAudio = async () => {
+    try {
+      if (Platform.OS === 'web' || !FileSystem.cacheDirectory) { setStatus('Audio export needs the mobile app.'); return; }
+      setStatus('Downloading recitation MP3…');
+      const dest = `${FileSystem.cacheDirectory}athar-${surah}-${ayah}.mp3`;
+      const res = await FileSystem.downloadAsync(ayahAudioUrl(s.reciterEdition, global), dest);
+      if (res.status !== 200) throw new Error(String(res.status));
+      setStatus('');
+      if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(res.uri, { mimeType: 'audio/mpeg' });
+    } catch { setStatus('Could not export the audio.'); }
+  };
+  return (
+    <Screen title="Verse video" sub={`${ref} · animated card + recitation`}>
+      <ViewShot ref={shotRef} options={{ format: 'png', quality: 1 }}>
+        <View style={{ backgroundColor: theme.deep, borderRadius: 24, padding: 28, minHeight: 420, justifyContent: 'center' }}>
+          <Animated.View style={{ opacity: fade }}>
+            <Text style={{ fontFamily: 'NotoNaskhArabic_400Regular', fontSize: 32, lineHeight: 68, color: '#FBF3DC', textAlign: 'right', writingDirection: 'rtl' }}>{ar}</Text>
+            <Text style={{ color: '#FFFFFF', fontSize: 17, lineHeight: 25, marginTop: 16 }}>{en}</Text>
+            <Text style={{ color: theme.gold, fontWeight: '800', marginTop: 18 }}>{ref} · {s.reciterName} · ATHAR</Text>
+          </Animated.View>
+        </View>
+      </ViewShot>
+      <Row>
+        <Btn label={playing ? 'Playing…' : 'Play recitation'} onPress={play} />
+        <Btn ghost label="Share card image" onPress={shareCard} />
+        <Btn ghost label="Share audio MP3" onPress={shareAudio} />
+      </Row>
+      {!!status && <Muted>{status}</Muted>}
+      <Card>
+        <H>About MP4 export — honest status</H>
+        <P>
+          This animated card with recitation is real in Expo Go, and the card image and recitation
+          MP3 export separately today. A single rendered MP4 (frames + audio muxed) needs a native
+          encoder — Expo Go cannot load one, and ffmpeg-kit was retired in 2025. The dev-build route
+          is scaffolded in native-video/ (AVFoundation/MediaCodec frame encoder, unverified) and
+          reciter-audio export rights must be cleared before store release. No fake video is produced.
+        </P>
+      </Card>
+    </Screen>
+  );
+}

@@ -47,6 +47,8 @@ export function Quran() {
         <Btn ghost label="Audio & reciters" onPress={() => go('Audio')} />
         <Btn ghost label="Mushaf editions" onPress={() => go('Mushaf')} />
         <Btn ghost label="Ayah Deck" onPress={() => go('Deck')} />
+        <Btn ghost label="Search & Topics" onPress={() => go('Search')} />
+        <Btn ghost label="Hadith collections" onPress={() => go('Hadith')} />
       </Row>
       {list.length === 0 && <Muted>No surahs match. Bookmarks and hifz marks appear here once saved.</Muted>}
       {list.map(surah => (

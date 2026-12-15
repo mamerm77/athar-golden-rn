@@ -5,7 +5,7 @@ import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row, Badge } from '../components/ui';
-import { MUSHAFS, HADITH } from '../data/content';
+import { MUSHAFS } from '../data/content';
 import { SURAHS } from '../data/surahs';
 import {
   Edition, fetchEditions, fetchQFTranslations, fetchQFTafsirs, fetchWords,
@@ -13,6 +13,7 @@ import {
   RECITER_CATEGORIES, Word,
 } from '../services/catalog';
 import { useApp } from '../store/AppContext';
+import { HADITH_COLLECTIONS, similarVerses, SimilarVerse } from '../services/phase5';
 
 // Phase 2 — Books library + Audio catalogue. Canonical home: Quran tab doors
 // (blueprint: one canonical home, doors elsewhere; never a 6th tab).
@@ -124,9 +125,11 @@ export function Books() {
 
       {cat === 'Hadith' && (
         <>
-          <Muted>Seed hadith with grading are in Dhikr → Hadith. The 9 collections (Golden shows 32 hadith books) need a licensed, proofread corpus — placeholder, honestly absent as a catalogue.</Muted>
-          {HADITH.map((h, i) => <Card key={i}><P>{h.text}</P><Muted>{h.src}</Muted></Card>)}
-          <Btn ghost label="Open Hadith" onPress={() => go('Hadith')} />
+          <Muted>Phase 5: 10 collections live via fawazahmed0/hadith-api dataset on jsDelivr (project under The Unlicense; streamed, never bundled). Arabic + English, books/chapters, full-text search, favourites, grading only where the dataset supplies it. English translators unnamed in dataset — rights check + scholarly proofread before store release. Golden's 32 books need further licensed corpora.</Muted>
+          {HADITH_COLLECTIONS.map(c => (
+            <Card key={c.id}><H>{c.name}</H><Muted>{c.note}</Muted>
+              <Btn ghost label="Open collection" onPress={() => go('HadithCollection', { collection: c.id })} /></Card>
+          ))}
         </>
       )}
 
@@ -138,12 +141,21 @@ export function Books() {
             <Muted>Displayed in-app under Quran Foundation Developer Terms; cache ≤ 1 week.</Muted>
           </Card>
           <Card>
-            <H>Grammar (i'rab) · Morphology · Rhetoric (balaghah) · Asbab al-Nuzul</H>
-            <P>Placeholder — needs a licensed linguistics dataset (e.g. Quranic Arabic Corpus terms reviewed) and scholarly proofreading before it appears as content.</P>
+            <H>Grammar (i'rab) · Morphology — licence-blocked, named</H>
+            <P>Checked 2026-12-15: Quranic Arabic Corpus v0.4 is GPL with verbatim-only terms; MASAQ (131K morphological + 123K syntactic entries) is CC BY-NC 3.0 — non-commercial only; QuranMorph is CC BY 4.0 but distributed by download form with no live API. None is wired until Amer accepts a licence route (NC-only, GPL pack, or QuranMorph pack) plus scholarly proofreading. Word meanings above stay live meanwhile.</P>
           </Card>
           <Card>
-            <H>Mutashabihat (similar verses)</H>
-            <P>Placeholder — no verified open dataset wired yet. Hifz marking in the reader is the foundation; a sourced mutashabihat corpus is required, never generated guesses.</P>
+            <H>Rhetoric (balaghah) · Asbab al-Nuzul — placeholder, named</H>
+            <P>No verified open balaghah dataset found. Asbab: Tafsir Center dataset (CC BY 4.0, 201 ayahs) ships as SQLite with no query API — needs a bundled-pack decision. Nothing generated or guessed.</P>
+          </Card>
+          <Card>
+            <H>Mutashabihat (similar verses) — computed, live</H>
+            <P>Computed on-device from the Uthmani text itself (normalised token + bigram similarity) in Ayah details. Validated: Ar-Rahman refrain matches at 100%, 94:5 → 94:6 top match, 2:255 → 3:2 among top matches. Labelled computed; scholarly review pending.</P>
+          </Card>
+          <Card>
+            <H>Topics & topic colours — live</H>
+            <P>338 topics (QSAC, CC BY 4.0) via islamic.app API in Quran → Search & Topics, with Athar domain colours. LLM-assisted annotation + human review; scholarly review pending.</P>
+            <Btn ghost label="Open Search & Topics" onPress={() => go('Search')} />
           </Card>
         </>
       )}
@@ -243,7 +255,7 @@ export function AudioCatalogue() {
       })}
       <Card>
         <H>Verse-to-video sharing</H>
-        <P>Placeholder — share ayah as text or image card today (Ayah details). Video generation needs a rendering pipeline and reciter-audio rights for export.</P>
+        <P>Phase 5: animated ayah card with recitation in Ayah details → Verse video; card image and recitation MP3 export separately in Expo Go. Single MP4 mux needs a native encoder (dev build; ffmpeg-kit retired) — scaffolded in native-video/, unverified, plus reciter-audio export rights.</P>
       </Card>
     </Screen>
   );
@@ -312,7 +324,7 @@ export function Playlists() {
 
 // ---------- Ayah details: translation / tafsir / words / share ----------
 export function AyahDetail({ params }: any) {
-  const { s, update, theme } = useApp();
+  const { s, update, theme, go } = useApp();
   const surah: number = params?.surah || 1;
   const ayah: number = params?.ayah || 1;
   const [ar, setAr] = useState<string>(params?.ar || '');
@@ -320,6 +332,8 @@ export function AyahDetail({ params }: any) {
   const [tafsir, setTafsir] = useState('');
   const [words, setWords] = useState<Word[]>([]);
   const [status, setStatus] = useState('');
+  const [similar, setSimilar] = useState<SimilarVerse[]>([]);
+  const [similarState, setSimilarState] = useState('');
   const shotRef = useRef<ViewShot>(null);
   const ref = `${SURAHS[surah - 1].name} ${surah}:${ayah}`;
 
@@ -332,6 +346,10 @@ export function AyahDetail({ params }: any) {
       .then(t => { if (alive) setTafsir(t); })
       .catch(() => { if (alive) setTafsir('Could not load tafsir. Check your connection, or choose another tafsir in Books.'); });
     fetchWords(surah, ayah).then(w => { if (alive) setWords(w); }).catch(() => {});
+    setSimilarState('Computing similar verses from the Quran text…');
+    similarVerses(surah, ayah)
+      .then(v => { if (alive) { setSimilar(v); setSimilarState(v.length ? '' : 'No close textual matches above the similarity threshold.'); } })
+      .catch(() => { if (alive) setSimilarState('Could not load the Quran text for similarity. Check your connection.'); });
     return () => { alive = false; };
   }, [surah, ayah, s.translationEdition, s.tafsirSource]);
 
@@ -358,7 +376,7 @@ export function AyahDetail({ params }: any) {
       <Row>
         <Btn label="Share text" onPress={shareText} />
         <Btn ghost label="Share image card" onPress={shareImage} />
-        <Btn ghost label="Share video (soon)" onPress={() => setStatus('Verse-to-video is a placeholder — needs rendering + audio-export rights.')} />
+        <Btn ghost label="Verse video" onPress={() => go('VerseVideo', { surah, ayah, ar, en: translation, global: globalAyah(surah, ayah) })} />
       </Row>
       {!!status && <Muted>{status}</Muted>}
       <Card>
@@ -373,7 +391,7 @@ export function AyahDetail({ params }: any) {
             </View>
           </Row>
         ))}
-        <Muted>Word meanings via Quran Foundation; grammar/morphology/rhetoric need a licensed dataset (see Books → Linguistics).</Muted>
+        <Muted>Word meanings via Quran Foundation. Grammar/morphology: licence-blocked (QAC GPL verbatim-only; MASAQ CC BY-NC; QuranMorph CC BY via download form) — see Books → Linguistics. Rhetoric/asbab: no verified open API dataset yet.</Muted>
       </Card>
       <Card>
         <H>Tafsir — {s.tafsirName}</H>
@@ -381,8 +399,18 @@ export function AyahDetail({ params }: any) {
         <Muted>Change tafsir or translation in Quran → Books. Content credited to its author/publisher; displayed in-app, not redistributed.</Muted>
       </Card>
       <Card>
-        <H>Mutashabihat (similar verses)</H>
-        <P>Placeholder — needs a sourced dataset; never generated guesses. Mark hifz in the reader meanwhile.</P>
+        <H>Mutashabihat (similar verses) — computed</H>
+        <Muted>Computed on-device from the Uthmani text (normalised token + bigram similarity), not a copied dataset. Scholarly review pending; percentages are textual similarity, not a scholarly ruling.</Muted>
+        {!!similarState && <P>{similarState}</P>}
+        {similar.map(v => (
+          <TouchableOpacity key={`${v.surah}:${v.ayah}`} accessibilityRole="button"
+            onPress={() => go('AyahDetail', { surah: v.surah, ayah: v.ayah, ar: v.text })}>
+            <View style={{ paddingVertical: 8 }}>
+              <Row><Badge label={`${SURAHS[v.surah - 1].name} ${v.surah}:${v.ayah}`} /><Muted> {Math.round(v.score * 100)}% similar</Muted></Row>
+              <Ar size={22}>{v.text}</Ar>
+            </View>
+          </TouchableOpacity>
+        ))}
         <Btn ghost label={s.bookmarks.includes(`${surah}:${ayah}`) ? 'Bookmarked' : 'Bookmark ayah'}
           onPress={() => update({
             bookmarks: s.bookmarks.includes(`${surah}:${ayah}`)

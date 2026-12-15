@@ -34,6 +34,7 @@ export type State = {
   // Phase 4: education progress (credited only on real completion/quiz answers)
   qaidaDone: string[]; kidsStars: number;
   hajjCheck: Record<string, boolean>; tawafCount: number; saiCount: number;
+  favHadith: string[]; // Phase 5: 'collection:number'
 };
 const init: State = {
   themeId: 'golden', bookmarks: [], notes: {}, marks: {}, prayed: {},
@@ -49,7 +50,7 @@ const init: State = {
   playlists: [], downloads: {}, repeatAyah: 1,
   favHisn: [], favNames: [], activity: {}, khatmah: null, tasbihGoal: 100, khatmahHistory: [],
   notif: { adhan: false, khatmah: false, hour: 6, minute: 0 },
-  qaidaDone: [], kidsStars: 0, hajjCheck: {}, tawafCount: 0, saiCount: 0,
+  qaidaDone: [], kidsStars: 0, hajjCheck: {}, tawafCount: 0, saiCount: 0, favHadith: [],
 };
 export const todayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
