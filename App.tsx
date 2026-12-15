@@ -19,6 +19,7 @@ import { Index, Feature } from './src/screens/FeatureIndex';
 import { Directory, FeatureDoor, Friday, Archive, Events, Nearby, RamadanMode, Pathways } from './src/screens/Tayiba';
 import { MushafLibrary, PdfViewer } from './src/screens/MushafLibrary';
 import { DeskClock, ShareCards, HifzReview, Journal, FocusMode, MoreTools } from './src/screens/Phase8';
+import { Phase9Hub, FamilyCircle, Schools, RootGalaxy, TafsirLibrary, TasbihNotes, TimetablePdf, MasjidMode, LegacyLetters, TouchCloth, SharePrivacy } from './src/screens/Phase9';
 
 // Blueprint §3.1: five tabs, forever. Designs lives in Me → Look & Feel;
 // the Feature Index is an internal QA route, never shipped navigation.
@@ -114,6 +115,17 @@ function Shell() {
       case 'Journal': return <Journal />;
       case 'FocusMode': return <FocusMode />;
       case 'MoreTools': return <MoreTools />;
+      case 'Phase9': return <Phase9Hub />;
+      case 'FamilyCircle': return <FamilyCircle />;
+      case 'Schools': return <Schools />;
+      case 'RootGalaxy': return <RootGalaxy />;
+      case 'TafsirLibrary': return <TafsirLibrary />;
+      case 'TasbihNotes': return <TasbihNotes />;
+      case 'TimetablePdf': return <TimetablePdf />;
+      case 'MasjidMode': return <MasjidMode />;
+      case 'LegacyLetters': return <LegacyLetters />;
+      case 'TouchCloth': return <TouchCloth />;
+      case 'SharePrivacy': return <SharePrivacy />;
       default: return <Home />;
     }
   };

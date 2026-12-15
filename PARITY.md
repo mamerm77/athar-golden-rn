@@ -233,3 +233,8 @@ scroll-to-read via Mushaf scroll mode, transliteration via ayah detail.
 Registry after Phase 8: see Directory counts (Planned reduced; gated and
 refused unchanged). Remaining: licensed corpora/editions, accounts/sync,
 native shell (R+3), gated AI/community/live (R+4), device proof.
+
+## Phase 9 — next master-plan tranche (2026-12-15)
+Registry: **13 Live · 103 Partial · 20 Planned · 8 Gated · 23 Refused** (10 Planned→Partial).
+Implemented (local-first, no licences/gates/accounts): Family Circle (local members/wird check-ins, no chat/accounts), Schools (teacher local class/lesson ticks, no child accounts/analytics), Root Galaxy (curated 20 roots, review pending; morphology dataset still R+2 licensed), Tafseer Library (live Quran Foundation + AlQuran Cloud catalogues, selection wires to ayah detail), Tasbih Notes (private), Prayer Timetable PDF (web print-to-PDF; native text share labelled), Masjid Mode (manual/foreground, khutbah notes, no background location), Legacy Letters (private on-device, export; no vault/custody), Touch Cloth (optional reverence aid, not a ruling), Share Privacy (hide-counts default on, enforced on wird cards).
+Remaining Planned (20): 3D island, group khatmah, Visual Quran, QuranTV, Qaloon/Nurani editions, topic colour-coding, linguistics depth, ney/oud, special Fajr adhan, 33-language/Bangla/Bahasa depth, engagement pool, car/TV/widgets native shell, Majlis QR, widget designer, Hijri icon. Gated/refused untouched.

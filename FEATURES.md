@@ -156,3 +156,6 @@ Refused: ads, tracking, streak shame, leaderboards, virtual currency, premium-lo
 Directory (144 registry, search/filter, honest status doors), Ramadan mode,
 Friday rhythm, daily-ayah archive, Islamic events, Halal Nearby (OSM),
 Foundations pathways. See PARITY.md Phase 7 for counts and remaining waves.
+
+## Phase 9 additions
+Family Circle · Schools · Root Galaxy · Tafseer Library · Tasbih Notes · Timetable PDF · Masjid Mode · Legacy Letters · Touch Cloth · Share Privacy (hide counts). Registry 13 Live / 103 Partial / 20 Planned / 8 Gated / 23 Refused.
