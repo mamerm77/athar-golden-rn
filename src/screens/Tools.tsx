@@ -29,7 +29,7 @@ type HisnChapterData = { title: string; items: HisnItem[] };
 type TimetableDay = { gregorian: string; hijri: string; timings: Record<string, string> };
 type AsmaName = { n: number; ar: string; translit: string; meaning: string };
 type HijriDay = { gregorian: string; hijriDay: number | string; hijri: string; holidays?: string[] | string };
-type Mosque = { name: string; lat: number; lon: number; distanceM: number; address?: string };
+type Mosque = { name: string; lat: number; lon: number; distanceM: number; address?: string; openingHours?: string; phone?: string; website?: string; wheelchair?: string };
 type ActivityDay = { adhkar: number; tasbih: number; pages: number; verses: number; prayers: number };
 const ZERO_DAY: ActivityDay = { adhkar: 0, tasbih: 0, pages: 0, verses: 0, prayers: 0 };
 
@@ -234,10 +234,24 @@ export function Athkar() {
   const { s, update, go } = useApp();
   const [q, setQ] = useState('');
   const [favOnly, setFavOnly] = useState(false);
+  const [cat, setCat] = useState('All');
+  const [sort, setSort] = useState<'number' | 'title' | 'recent'>('number');
+  const CATS: Record<string, string[]> = {
+    All: [], Daily: ['morning', 'evening', 'waking', 'sleep', 'prayer', 'adhan', 'mosque'],
+    Travel: ['travel', 'journey', 'riding', 'entering a town', 'returning'],
+    Home: ['home', 'house', 'food', 'eating', 'dress', 'clothes', 'toilet', 'sneezing'],
+    Hardship: ['anxiety', 'grief', 'distress', 'debt', 'illness', 'pain', 'calamity', 'enemy', 'fear'],
+    Protection: ['protection', 'evil', 'devil', 'shirk', 'ruqyah', 'magic'],
+    Gratitude: ['gratitude', 'blessing', 'rain', 'thunder', 'new moon'],
+  };
   const { data, error, loading, retry } = useLoad<HisnSummary[]>(() => fetchHisnIndex(), []);
   const chapters = (data || []).filter((ch: HisnSummary) =>
     (!favOnly || s.favHisn.includes(ch.id)) &&
-    (!q.trim() || ch.title.toLowerCase().includes(q.trim().toLowerCase()) || String(ch.id) === q.trim()));
+    (cat === 'All' || CATS[cat].some(k => ch.title.toLowerCase().includes(k))) &&
+    (!q.trim() || ch.title.toLowerCase().includes(q.trim().toLowerCase()) || String(ch.id) === q.trim()))
+    .sort((a: HisnSummary, b: HisnSummary) => sort === 'title' ? a.title.localeCompare(b.title)
+      : sort === 'recent' ? ((s.hisnRecent || []).indexOf(a.id) === -1 ? 999 : (s.hisnRecent || []).indexOf(a.id)) - ((s.hisnRecent || []).indexOf(b.id) === -1 ? 999 : (s.hisnRecent || []).indexOf(b.id))
+      : a.id - b.id);
   const toggleFav = (id: number) =>
     update({ favHisn: s.favHisn.includes(id) ? s.favHisn.filter(x => x !== id) : [...s.favHisn, id] });
 
@@ -268,6 +282,13 @@ export function Athkar() {
         <Btn ghost={favOnly} label="All chapters" onPress={() => setFavOnly(false)} />
         <Btn ghost={!favOnly} label={`Favourites (${s.favHisn.length})`} onPress={() => setFavOnly(true)} />
       </Row>
+      <Row>{Object.keys(CATS).map(c => <Btn key={c} ghost={cat !== c} label={c} onPress={() => setCat(c)} />)}</Row>
+      <Row>
+        {([['number', 'By number'], ['title', 'A–Z'], ['recent', 'Recent first']] as const).map(([v, label]) => (
+          <Btn key={v} ghost={sort !== v} label={label} onPress={() => setSort(v)} />
+        ))}
+      </Row>
+      {!!(s.hisnRecent || []).length && <Muted>Recently opened: {s.hisnRecent.slice(0, 6).map(id => `ch. ${id}`).join(' · ')} · completed chapters: {Object.keys(s.hisnDoneDates || {}).length}</Muted>}
 
       <AsyncState loading={loading} error={error} retry={retry} loadingLabel="Loading Hisn al-Muslim index…" />
       {!loading && !error && chapters.length === 0 && (
@@ -283,7 +304,7 @@ export function Athkar() {
               onPress={() => go('HisnChapter', { id: ch.id, title: ch.title })}
               accessibilityRole="button"
               accessibilityLabel={`Open chapter ${ch.id}: ${ch.title}`}>
-              <P>{ch.id}. {ch.title}</P>
+              <P>{ch.id}. {ch.title}{s.hisnDoneDates?.[String(ch.id)] ? ` · done ${s.hisnDoneDates[String(ch.id)]}` : ''}</P>
               {!!ch.audioUrl && <Muted>Chapter audio available</Muted>}
             </TouchableOpacity>
             <StarBtn
@@ -337,11 +358,16 @@ export function HisnChapter({ params }: any) {
   };
   useEffect(() => () => { soundRef.current?.unloadAsync().catch(() => {}); }, []);
 
+  useEffect(() => {
+    update({ hisnRecent: [chapterId, ...(s.hisnRecent || []).filter(x => x !== chapterId)].slice(0, 12) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chapterId]);
   // Credit exactly once, on real completion of the whole chapter.
   useEffect(() => {
     if (done && !creditedRef.current) {
       creditedRef.current = true;
       if (countedRef.current > 0) logActivity({ adhkar: countedRef.current });
+      update({ hisnDoneDates: { ...(s.hisnDoneDates || {}), [String(chapterId)]: todayKey() } });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
@@ -890,7 +916,10 @@ export function Timetable() {
 // 6. Mosques — Qibla & Mosques (OpenStreetMap via Overpass)
 // =====================================================================
 export function Mosques() {
-  const { go } = useApp();
+  const { s, update, go } = useApp();
+  const [mq, setMq] = useState('');
+  const [msort, setMsort] = useState<'distance' | 'name'>('distance');
+  const [savedOnly, setSavedOnly] = useState(false);
   // Dubai coordinates are an example starting point, labelled as such.
   const [latText, setLatText] = useState('25.2048');
   const [lonText, setLonText] = useState('55.2708');
@@ -969,7 +998,7 @@ export function Mosques() {
         </Row>
         <Muted>Default 25.2048, 55.2708 is Dubai — an example, not your location.</Muted>
         <Row>
-          {[1000, 3000, 5000].map(r => (
+          {[1000, 3000, 5000, 10000].map(r => (
             <Btn key={r} ghost={radiusM !== r} label={`${r / 1000} km`} onPress={() => setRadiusM(r)} />
           ))}
         </Row>
@@ -998,7 +1027,17 @@ export function Mosques() {
               </P>
             </Card>
           )}
-          {results.map((m: Mosque, idx: number) => (
+          <Input value={mq} onChangeText={setMq} placeholder="Search mosques by name or area…" label="Search mosques" />
+          <Row>
+            <Btn ghost={msort !== 'distance'} label="Nearest" onPress={() => setMsort('distance')} />
+            <Btn ghost={msort !== 'name'} label="A–Z" onPress={() => setMsort('name')} />
+            <Btn ghost={!savedOnly} label={`Saved (${(s.favPlaces || []).filter(x => x.startsWith('mosque:')).length})`} onPress={() => setSavedOnly(!savedOnly)} />
+          </Row>
+          {results
+            .filter((m: Mosque) => (!mq || `${m.name} ${m.address || ''}`.toLowerCase().includes(mq.toLowerCase())) &&
+              (!savedOnly || (s.favPlaces || []).includes(`mosque:${m.name}@${m.lat.toFixed(5)},${m.lon.toFixed(5)}`)))
+            .sort((a: Mosque, b: Mosque) => msort === 'name' ? a.name.localeCompare(b.name) : a.distanceM - b.distanceM)
+            .map((m: Mosque, idx: number) => (
             <Card key={`${m.name}-${m.lat}-${m.lon}-${idx}`}>
               <Row>
                 <View style={{ flex: 1 }}>
@@ -1007,12 +1046,32 @@ export function Mosques() {
                 </View>
                 <Badge label={fmtDistance(m.distanceM)} />
               </Row>
-              <Btn ghost label="Directions" onPress={() => directions(m)} />
+              {!!m.openingHours && <Muted>Hours (OSM): {m.openingHours}</Muted>}
+              {!!m.wheelchair && <Muted>Wheelchair access (OSM): {m.wheelchair}</Muted>}
+              <Row>
+                <Btn ghost label="Directions" onPress={() => directions(m)} />
+                <Btn ghost label={(s.favPlaces || []).includes(`mosque:${m.name}@${m.lat.toFixed(5)},${m.lon.toFixed(5)}`) ? 'Saved ✓' : 'Save'}
+                  onPress={() => { const k = `mosque:${m.name}@${m.lat.toFixed(5)},${m.lon.toFixed(5)}`;
+                    update({ favPlaces: (s.favPlaces || []).includes(k) ? s.favPlaces.filter(x => x !== k) : [...(s.favPlaces || []), k] }); }} />
+                <Btn ghost label="Share" onPress={() => Share.share({ message: `${m.name} — https://www.openstreetmap.org/?mlat=${m.lat}&mlon=${m.lon} (verify prayer times with the mosque)` }).catch(() => {})} />
+                {!!m.phone && <Btn ghost label="Call" onPress={() => Linking.openURL(`tel:${m.phone}`).catch(() => {})} />}
+                {!!m.website && <Btn ghost label="Website" onPress={() => Linking.openURL(m.website!).catch(() => {})} />}
+              </Row>
             </Card>
           ))}
         </>
       )}
 
+      <Card>
+        <H>Visiting a mosque — guide</H>
+        <P>Arrive with wudu where possible, dress modestly, silence your phone, greet people gently, and follow the imam and local custom. Jumu'ah: arrive early and listen to the khutbah without talking. Ask the mosque office about women's facilities, classes and parking — details vary and OSM rarely records them.</P>
+        <Row>
+          <Btn ghost label="Masjid Mode" onPress={() => go('MasjidMode')} />
+          <Btn ghost label="Friday rhythm" onPress={() => go('Friday')} />
+          <Btn ghost label="Prayer times" onPress={() => go('Prayer')} />
+        </Row>
+        <Muted>Original orientation summary; local mosque guidance prevails. Scholarly review pending.</Muted>
+      </Card>
       <Muted>
         Mosque data © OpenStreetMap contributors (ODbL) via Overpass. Overpass is a shared free
         service: searches are kept small (radius up to 5 km) and may be cached — please don't

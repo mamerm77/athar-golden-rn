@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Share, Text, TextInput, TouchableOpacity, View, Linking } from 'react-native';
 import * as Location from 'expo-location';
 import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row, Badge } from '../components/ui';
 import { useApp, todayKey } from '../store/AppContext';
 import { REGISTRY, REFUSED, RegFeature } from '../data/registry';
 import { fetchPrayer } from '../services/api';
-import { fetchHalal, HalalPlace, convertHtoG, scheduleFridayReminder, scheduleEventReminder } from '../services/tools';
+import { fetchHalal, HalalPlace, convertHtoG, scheduleFridayReminder, scheduleEventReminder, fetchMonthTimetable } from '../services/tools';
 
 // Phase 7 — Quran Tayiba master-plan alignment (144-feature registry).
 // Honesty rules (plan §0/§13/§14): Live/Partial open real screens; Planned
@@ -270,34 +270,78 @@ export function Events() {
 
 // ---- Halal nearby (OSM, claim-labelled) ----
 export function Nearby() {
+  const { s, update } = useApp();
   const [results, setResults] = useState<HalalPlace[] | null>(null);
   const [status, setStatus] = useState('Dubai example area until you use your location.');
   const [error, setError] = useState('');
-  const search = async (lat: number, lon: number, label: string) => {
-    setError('');
-    try { setResults(await fetchHalal(lat, lon)); setStatus(`Halal-tagged places near ${label}.`); }
+  const [kind, setKind] = useState('All');
+  const [claim, setClaim] = useState('All');
+  const [radius, setRadius] = useState(5000);
+  const [q, setQ] = useState('');
+  const [sort, setSort] = useState<'distance' | 'name'>('distance');
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [coords, setCoords] = useState<[number, number, string]>([25.2048, 55.2708, 'Dubai (example coordinates)']);
+  const search = async (lat: number, lon: number, label: string, r = radius) => {
+    setError(''); setCoords([lat, lon, label]);
+    try { setResults(await fetchHalal(lat, lon, r)); setStatus(`Halal-tagged places near ${label}.`); }
     catch (e: any) { setResults(null); setError(e?.message || 'Search failed.'); }
   };
-  useEffect(() => { search(25.2048, 55.2708, 'Dubai (example coordinates)'); }, []);
+  useEffect(() => { search(25.2048, 55.2708, 'Dubai (example coordinates)', 5000); }, []);
   const useLoc = async () => {
     const perm = await Location.requestForegroundPermissionsAsync();
     if (perm.status !== 'granted') { setStatus('Location denied — showing Dubai example.'); return; }
     const pos = await Location.getCurrentPositionAsync({});
     search(pos.coords.latitude, pos.coords.longitude, 'your location');
   };
+  const kinds = ['All', ...Array.from(new Set((results || []).map(r => r.kind))).slice(0, 8)];
+  const keyOf = (r: HalalPlace) => `halal:${r.name}@${r.lat.toFixed(5)},${r.lon.toFixed(5)}`;
+  const list = (results || []).filter(r =>
+    (kind === 'All' || r.kind === kind) &&
+    (claim === 'All' || r.halalValue === claim) &&
+    (!savedOnly || (s.favPlaces || []).includes(keyOf(r))) &&
+    (!q || `${r.name} ${r.kind} ${r.cuisine || ''} ${r.address || ''}`.toLowerCase().includes(q.toLowerCase())),
+  ).sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : a.distanceM - b.distanceM);
   return (
     <Screen title="Halal Nearby" sub="OpenStreetMap halal tags · claim levels shown · no certification claim">
       <Muted>{status} Location is sent only to the Overpass query and is not stored.</Muted>
-      <Btn label="Use my location" onPress={useLoc} />
-      {!!error && <Card><P>{error}</P></Card>}
-      {results?.map((r, i) => (
-        <Card key={i}>
-          <H>{r.name}</H>
-          <P>{r.kind} · {(r.distanceM / 1000).toFixed(1)} km{r.address ? ` · ${r.address}` : ''}</P>
-          <Muted>{r.claim}. Always verify with the venue/certifier before relying on it.</Muted>
-        </Card>
-      ))}
-      {results && results.length === 0 && <Muted>No halal-tagged places found nearby in OpenStreetMap.</Muted>}
+      <Row>
+        <Btn label="Use my location" onPress={useLoc} />
+        {[1000, 2000, 5000, 10000].map(r => (
+          <Btn key={r} ghost={radius !== r} label={`${r / 1000} km`} onPress={() => { setRadius(r); search(coords[0], coords[1], coords[2], r); }} />
+        ))}
+      </Row>
+      <TextInput value={q} onChangeText={setQ} placeholder="Search name, cuisine, area…" accessibilityLabel="Search halal places"
+        style={{ borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 48 }} />
+      <Row>{kinds.map(k => <Btn key={k} ghost={kind !== k} label={k} onPress={() => setKind(k)} />)}</Row>
+      <Row>
+        {[['All', 'Any claim'], ['only', 'Halal only tag'], ['yes', 'Halal yes tag']].map(([v, label]) => (
+          <Btn key={v} ghost={claim !== v} label={label} onPress={() => setClaim(v)} />
+        ))}
+        <Btn ghost={sort !== 'distance'} label="Nearest" onPress={() => setSort('distance')} />
+        <Btn ghost={sort !== 'name'} label="A–Z" onPress={() => setSort('name')} />
+        <Btn ghost={!savedOnly} label={`Saved (${(s.favPlaces || []).filter(x => x.startsWith('halal:')).length})`} onPress={() => setSavedOnly(!savedOnly)} />
+      </Row>
+      {!!error && <Card><P>{error}</P><Btn ghost label="Retry" onPress={() => search(coords[0], coords[1], coords[2])} /></Card>}
+      {results && <Muted>{list.length} of {results.length} places shown.</Muted>}
+      {list.map((r, i) => {
+        const k = keyOf(r); const saved = (s.favPlaces || []).includes(k);
+        return (
+          <Card key={k + i}>
+            <H>{r.name}</H>
+            <P>{r.kind}{r.cuisine ? ` · ${r.cuisine}` : ''} · {(r.distanceM / 1000).toFixed(1)} km{r.address ? ` · ${r.address}` : ''}</P>
+            {!!r.openingHours && <Muted>Hours (OSM): {r.openingHours}</Muted>}
+            <Muted>{r.claim}. Always verify with the venue/certifier before relying on it.</Muted>
+            <Row>
+              <Btn ghost label="Directions" onPress={() => Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}`).catch(() => {})} />
+              <Btn ghost label={saved ? 'Saved ✓' : 'Save'} onPress={() => update({ favPlaces: saved ? s.favPlaces.filter(x => x !== k) : [...(s.favPlaces || []), k] })} />
+              <Btn ghost label="Share" onPress={() => Share.share({ message: `${r.name} (${r.kind}) — ${r.claim}. Verify halal status with the venue. https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}` }).catch(() => {})} />
+              {!!r.phone && <Btn ghost label="Call" onPress={() => Linking.openURL(`tel:${r.phone}`).catch(() => {})} />}
+              {!!r.website && <Btn ghost label="Website" onPress={() => Linking.openURL(r.website!).catch(() => {})} />}
+            </Row>
+          </Card>
+        );
+      })}
+      {results && list.length === 0 && <Muted>No places match these filters. Widen the radius or clear the search.</Muted>}
       <Muted>Data © OpenStreetMap contributors (ODbL) via Overpass. Certified listings need certifier/date/scope provenance (plan §13) — not claimed here.</Muted>
     </Screen>
   );
@@ -307,7 +351,27 @@ export function Nearby() {
 export function RamadanMode() {
   const { s, update, go } = useApp();
   const [prayer, setPrayer] = useState<any>(null);
+  const [imsak, setImsak] = useState<any[]>([]);
+  const [imsakErr, setImsakErr] = useState('');
   useEffect(() => { fetchPrayer(s.city, s.country, s.prayerMethod).then(setPrayer).catch(() => {}); }, [s.city, s.country, s.prayerMethod]);
+  useEffect(() => {
+    // Imsakiyah: next 30 days from Aladhan month calendars (suhoor/iftar).
+    let alive = true;
+    (async () => {
+      try {
+        const now = new Date();
+        const months = [0, 1].map(off => { const d = new Date(now.getFullYear(), now.getMonth() + off, 1); return [d.getFullYear(), d.getMonth() + 1] as const; });
+        const all = (await Promise.all(months.map(([y, m]) => fetchMonthTimetable(s.city, s.country, s.prayerMethod, y, m)))).flat();
+        const rows = all.map(d => {
+          const [dd, mm, yy] = d.gregorian.split('-').map(Number);
+          const date = new Date(yy, mm - 1, dd);
+          return { date, key: todayKey(date), hijri: d.hijri, suhoor: (d.timings.Imsak || d.timings.Fajr || '').slice(0, 5), fajr: (d.timings.Fajr || '').slice(0, 5), iftar: (d.timings.Maghrib || '').slice(0, 5), isha: (d.timings.Isha || '').slice(0, 5) };
+        }).filter(r => r.key >= todayKey()).slice(0, 30);
+        if (alive) setImsak(rows);
+      } catch { if (alive) setImsakErr('Imsakiyah could not load — check your connection. Today\'s suhoor/iftar above still show when loaded.'); }
+    })();
+    return () => { alive = false; };
+  }, [s.city, s.country, s.prayerMethod]);
   const h = prayer?.date?.hijri;
   const inRamadan = h && Number(h.month.number) === 9;
   // Days to 1 Ramadan (estimate from Hijri month/day; moon-sighting governs).
@@ -340,6 +404,33 @@ export function RamadanMode() {
         <P>{fastedCount} day{fastedCount === 1 ? '' : 's'} logged. Private, no streaks, no shame.</P>
         <Btn label={fastedToday ? 'Fasted today ✓ (tap to undo)' : 'Mark fasted today'}
           onPress={() => update({ fastingLog: { ...(s.fastingLog || {}), [today]: !fastedToday } })} />
+      </Card>
+      <Card>
+        <H>Imsakiyah — next 30 days</H>
+        {!!imsakErr && <Muted>{imsakErr}</Muted>}
+        {imsak.length === 0 && !imsakErr && <Muted>Loading 30-day suhoor/iftar table…</Muted>}
+        {imsak.map(r => (
+          <Row key={r.key}>
+            <P style={{ flex: 1 }}>{r.key} · {r.hijri}{r.hijri.includes('Ramadan') ? ' · Ramadan' : ''}</P>
+            <P>Suhoor {r.suhoor} · Iftar {r.iftar}</P>
+            <Btn ghost label={s.fastingLog?.[r.key] ? 'Fasted ✓' : 'Fast'} onPress={() => update({ fastingLog: { ...(s.fastingLog || {}), [r.key]: !s.fastingLog?.[r.key] } })} />
+          </Row>
+        ))}
+        {!!imsak.length && <Btn ghost label="Share imsakiyah" onPress={() => Share.share({ message: `Imsakiyah — ${s.city} (Aladhan method ${s.prayerMethod}; local mosque governs)\n` + imsak.map(r => `${r.key} (${r.hijri}) Suhoor ${r.suhoor} · Fajr ${r.fajr} · Iftar ${r.iftar} · Isha ${r.isha}`).join('\n') }).catch(() => {})} />}
+        <Muted>Suhoor = Imsak where supplied, else Fajr. Calculated estimates; crescent sighting and your local mosque govern Ramadan dates and times.</Muted>
+      </Card>
+      <Card>
+        <H>Taraweeh & last ten nights</H>
+        {[['taraweeh', 'Taraweeh tonight'], ['qiyam', 'Night prayer / qiyam'], ['laylat', 'Seek Laylat al-Qadr in the odd nights'], ['itikaf', "I'tikaf plan (where able)"], ['fitr', 'Zakat al-Fitr before Eid prayer']].map(([k, label]) => {
+          const key = `${todayKey()}:${k}`; const done = !!s.ramadanCheck?.[key];
+          return (
+            <TouchableOpacity key={k} accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: done }}
+              onPress={() => update({ ramadanCheck: { ...(s.ramadanCheck || {}), [key]: !done } })}>
+              <P>{done ? '✓ ' : '○ '}{label}</P>
+            </TouchableOpacity>
+          );
+        })}
+        <Muted>Private daily checklist — no streaks, no scores shared.</Muted>
       </Card>
       <Card>
         <H>Ramadan rhythm</H>

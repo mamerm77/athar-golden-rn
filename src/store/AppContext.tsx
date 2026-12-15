@@ -73,6 +73,18 @@ export type State = {
   masjidSessions: string[]; touchClothPref: boolean; touchClothLast: string;
   playlistRepeat: number; // 1 once, 2/3 repeat queue, 0 loop until stopped
   recentSearches: string[];
+  // Phase 12: deepen Partial (all local-first, persisted)
+  readerMode: 'ayah' | 'flowing' | 'focus'; readerToolbar: string[];
+  showTranslation: boolean; readerLineHeight: number;
+  favPlaces: string[]; favBooks: string[]; recentBooks: string[];
+  bookShelves: Record<string, string>;
+  qaidaPractice: { correct: number; total: number; last: string };
+  hisnRecent: number[]; hisnDoneDates: Record<string, string>;
+  ramadanCheck: Record<string, boolean>;
+  calmLog: string[]; deckFav: string[]; deckMood: string;
+  fajrChallenge: string; fajrLog: string[]; fajrReminder: boolean;
+  qiblaLat: number; qiblaLon: number; qiblaMode: string;
+  backupAt: string;
 };
 const init: State = {
   themeId: 'golden', bookmarks: [], notes: {}, marks: {}, prayed: {},
@@ -100,6 +112,15 @@ const init: State = {
   hifzDue: {}, mistakeDone: [], tadabburLog: [], clock24: false, clockSeconds: true,
   focusLog: [], focusPreset: 10, errorReports: [], masjidSessions: [],
   touchClothPref: false, touchClothLast: '', playlistRepeat: 1, recentSearches: [],
+  readerMode: 'ayah', readerToolbar: ['play', 'bookmark', 'details', 'note', 'playlist'],
+  showTranslation: true, readerLineHeight: 2.1,
+  favPlaces: [], favBooks: [], recentBooks: [], bookShelves: {},
+  qaidaPractice: { correct: 0, total: 0, last: '' },
+  hisnRecent: [], hisnDoneDates: {}, ramadanCheck: {},
+  calmLog: [], deckFav: [], deckMood: 'Hardship',
+  fajrChallenge: 'Dhikr tap', fajrLog: [], fajrReminder: false,
+  qiblaLat: 25.2048, qiblaLon: 55.2708, qiblaMode: 'Compass',
+  backupAt: '',
 };
 export const todayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

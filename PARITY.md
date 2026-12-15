@@ -282,3 +282,49 @@ Ramadan/Imsakiyah depth, E-library, Academy/Qaida audio, ayah-for-my-heart
 corpus, visual Quran artwork, customisable toolbar, flowing/tajweed/
 line-by-line reader depth, Hisn grading. Real-device pass still pending
 for the whole app (notifications, compass, audio, Arabic shaping).
+
+## Phase 12 — continue deepening Partial (2026-12-15)
+Registry: **82 Live · 49 Partial · 5 Planned · 8 Gated · 23 Refused**
+(21 Partial→Live; gated/refused/planned untouched). Same promotion rule:
+only scoped behaviour complete in RN/web without licences, accounts,
+native shell or scholarly approval; evidence in each registry note.
+Promoted: Ramadan mode + Imsakiyah (30-day suhoor/iftar table from
+Aladhan calendars, per-day fasting toggles, taraweeh/last-ten checklist,
+share; moon-sighting caveat); Halal food finder + Halal restaurants
+(OSM kind/claim/radius/search/sort/saved/directions, claim-labelled, no
+certification claim); Nearby mosques + Mosque finder (radius to 10 km,
+search/sort/saved, hours/wheelchair tags, directions/share); E-library
++ Catalogue + Tafseer 13 (shelves, saved, recently shelved, language
+filter, pagination, live API-computed counts); Academy hub (progress +
+practice doors); Customisable toolbar + Flowing reader (ayah/flowing/
+focus modes, action toggles, translation toggle, line height);
+Visual Quran original looks applied in Reader; Calm breathing timer
+(4 patterns, cycles, session log, sleep/anxiety/grief doors, no audio
+claimed); Ayah for my heart (mood refs, text fetched live/credited,
+save/share); Offline packs (audio + translation inventory, cache by
+source, backup export/import JSON); Surah audio offline + Offline
+audio (download queue/cancel, downloaded-only, remove, offline play);
+Fajr alarm challenges (accessible equivalents + local reminder, system
+sound); Blind Qibla (turn guidance + vibration) + 3D globe Qibla
+(computed orthographic projection/arc).
+Deepened without promotion: Hisn organisation (categories, sort,
+recent, completion dates — grading/licence still block), Qaida practice
+(flashcards + mixed quiz score — letter audio/teacher review block),
+Satellite Qibla map (external OSM/Google satellite — AR/native block),
+Offline-first (backup/cache depth — first-load streaming remains),
+Mosque guide (visiting guide — review block).
+Remaining Partial (49) blockers, refined: (1) licensed corpora/
+editions/audio — Mushaf Hafs/Warsh/Fahd/Indo-Pak/line-by-line page
+editions, 200/60/70 catalogue ops, adhan/muezzin/ney-oud/Fajr
+recordings, hadith translation rights, ruqyah audio, timetable/gift
+native PDF, verse-video MP4, Hisn grading/licence; (2) scholarly/
+native-speaker/safeguarding review — seerah (routes+collections), kids
+stories, pathways, Qaida audio, Hajj, missed-rakah, mutashabihat,
+topic colours, tajweed reader depth, root morphology, mosque guide,
+languages (33/Bangla/Bahasa/EN-AR-UR depth); (3) native shell/dev
+build — widgets/Live Activities/Watch/TV/car/Hijri icon/favourite
+rotation/widget designer, AR Qibla, satellite map embed, Spotlight OS,
+voice search depth; (4) accounts/sync/moderation — ethical donations
+vetted links, engagement pool, Majlis live, companion studio;
+(5) provider/data — offline-first full corpus, certified halal
+provenance. Real-device pass still pending app-wide.

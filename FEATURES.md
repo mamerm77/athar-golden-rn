@@ -175,3 +175,14 @@ daily plan/blessed times, istighfar journey, 20 themes + counter
 styles, sadaqa/giving ledger, universal search, peek verses,
 scroll-to-read, moments duas, reading reminders, transliteration,
 word-by-word. See PARITY.md Phase 11 for evidence + remaining blockers.
+
+## Phase 12 — Partial deepened further
+21 features promoted Partial→Live (registry 82 Live / 49 Partial /
+5 Planned / 8 Gated / 23 Refused): Ramadan + 30-day Imsakiyah,
+halal/mosque finders with filters/saved/directions, E-library shelves
++ live catalogue counts, Academy hub, reader flowing/focus modes +
+customisable toolbar, Visual Quran looks applied, Calm breathing
+timer, Ayah for my heart, Offline packs + backup, surah audio
+offline queue, Fajr challenges, Blind + Globe Qibla. Hisn/Qaida/
+satellite/offline-first deepened without promotion. See PARITY.md
+Phase 12 for evidence + refined remaining blockers.

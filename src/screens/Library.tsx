@@ -47,6 +47,26 @@ export function Books() {
   const [q, setQ] = useState('');
   const [qfTafsirs, setQfTafsirs] = useState<{ id: number; name: string; language: string }[]>([]);
   const [qfCount, setQfCount] = useState(0);
+  const [lang, setLang] = useState('All');
+  const [shelf, setShelf] = useState('All');
+  const [limit, setLimit] = useState(60);
+  const SHELVES = ['Want to read', 'Reading', 'Reference'];
+  const bookBtns = (id: string, label: string) => {
+    const fav = (s.favBooks || []).includes(id);
+    const cur = s.bookShelves?.[id];
+    return (
+      <Row>
+        <Btn ghost label={fav ? 'Saved ✓' : 'Save'} onPress={() => update({ favBooks: fav ? s.favBooks.filter(x => x !== id) : [...(s.favBooks || []), id] })} />
+        <Btn ghost label={cur ? `Shelf: ${cur}` : 'Add to shelf'} onPress={() => {
+          const next = SHELVES[(SHELVES.indexOf(cur || '') + 1) % (SHELVES.length + 1)];
+          const shelves = { ...(s.bookShelves || {}) };
+          if (next) shelves[id] = next; else delete shelves[id];
+          update({ bookShelves: shelves, recentBooks: [label, ...(s.recentBooks || []).filter(x => x !== label)].slice(0, 10) });
+        }} />
+      </Row>
+    );
+  };
+  const shelfOk = (id: string) => shelf === 'All' || (shelf === 'Saved' ? (s.favBooks || []).includes(id) : s.bookShelves?.[id] === shelf);
   useEffect(() => {
     fetchQFTafsirs().then(setQfTafsirs).catch(() => {});
     fetchQFTranslations().then(t => setQfCount(t.length)).catch(() => {});
@@ -54,7 +74,10 @@ export function Books() {
   const translations = editions.filter(e => e.format === 'text' && e.type === 'translation');
   const tafsirs = editions.filter(e => e.type === 'tafsir');
   const quranTexts = editions.filter(e => e.format === 'text' && e.type === 'quran');
-  const shown = (list: Edition[]) => list.filter(e => !q || matches(q, e.englishName, e.name, e.language, e.identifier)).slice(0, 60);
+  const langs = ['All', ...Array.from(new Set(editions.map(e => e.language))).sort().slice(0, 14)];
+  const shown = (list: Edition[]) => list
+    .filter(e => (!q || matches(q, e.englishName, e.name, e.language, e.identifier)) && (lang === 'All' || e.language === lang) && shelfOk(e.identifier))
+    .sort((a, b) => a.englishName.localeCompare(b.englishName)).slice(0, limit);
 
   return (
     <Screen title="Books" sub="Library inside the Quran tab · live catalogue, licence labelled per source">
@@ -64,6 +87,10 @@ export function Books() {
         ))}
       </Row>
       <TextInput value={q} onChangeText={setQ} placeholder="Search the library…" accessibilityLabel="Search library" style={inputStyle(theme)} />
+      <Row>{langs.map(l => <Btn key={l} ghost={lang !== l} label={l} onPress={() => setLang(l)} />)}</Row>
+      <Row>{['All', 'Saved', ...SHELVES].map(sh => <Btn key={sh} ghost={shelf !== sh} label={sh} onPress={() => setShelf(sh)} />)}</Row>
+      <Muted>Catalogue live now: {editions.length} editions · {translations.length} translations · {tafsirs.length + qfTafsirs.length} tafsirs ({qfTafsirs.length} Quran Foundation + {tafsirs.length} AlQuran Cloud) · {qfCount} QF translations listed. Counts are computed from the live APIs, never typed in.</Muted>
+      {!!(s.recentBooks || []).length && <Muted>Recently shelved: {s.recentBooks.join(' · ')}</Muted>}
       {!!error && <Card><P>{error}</P></Card>}
       {editions.length === 0 && !error && <P>Loading catalogue…</P>}
 
@@ -76,7 +103,7 @@ export function Books() {
           ))}
           <H>Text editions ({quranTexts.length} live)</H>
           {shown(quranTexts).map(e => (
-            <Card key={e.identifier}><P>{e.englishName}</P><Muted>{e.language} · {e.identifier} · AlQuran Cloud</Muted></Card>
+            <Card key={e.identifier}><P>{e.englishName}</P><Muted>{e.language} · {e.identifier} · AlQuran Cloud</Muted>{bookBtns(e.identifier, e.englishName)}</Card>
           ))}
         </>
       )}
@@ -91,7 +118,8 @@ export function Books() {
               <Card key={src}>
                 <P>{t.name}</P><Muted>{t.language} · Quran Foundation API</Muted>
                 <Btn ghost={s.tafsirSource !== src} label={s.tafsirSource === src ? 'Selected' : 'Use this tafsir'}
-                  onPress={() => update({ tafsirSource: src, tafsirName: t.name })} />
+                  onPress={() => update({ tafsirSource: src, tafsirName: t.name, recentBooks: [t.name, ...(s.recentBooks || []).filter(x => x !== t.name)].slice(0, 10) })} />
+                {bookBtns(src, t.name)}
               </Card>
             );
           })}
@@ -102,7 +130,8 @@ export function Books() {
               <Card key={src}>
                 <P>{e.englishName}</P><Muted>{e.language} · {e.identifier} · credit translator/author</Muted>
                 <Btn ghost={s.tafsirSource !== src} label={s.tafsirSource === src ? 'Selected' : 'Use this tafsir'}
-                  onPress={() => update({ tafsirSource: src, tafsirName: e.englishName })} />
+                  onPress={() => update({ tafsirSource: src, tafsirName: e.englishName, recentBooks: [e.englishName, ...(s.recentBooks || []).filter(x => x !== e.englishName)].slice(0, 10) })} />
+                {bookBtns(e.identifier, e.englishName)}
               </Card>
             );
           })}
@@ -117,10 +146,11 @@ export function Books() {
               <P>{e.englishName}</P><Muted>{e.language} · {e.identifier}</Muted>
               <Btn ghost={s.translationEdition !== e.identifier}
                 label={s.translationEdition === e.identifier ? 'Selected' : 'Use in reader'}
-                onPress={() => update({ translationEdition: e.identifier, translationName: e.englishName })} />
+                onPress={() => update({ translationEdition: e.identifier, translationName: e.englishName, recentBooks: [e.englishName, ...(s.recentBooks || []).filter(x => x !== e.englishName)].slice(0, 10) })} />
+              {bookBtns(e.identifier, e.englishName)}
             </Card>
           ))}
-          {translations.length > 60 && <Muted>Showing first 60 matches — search to narrow.</Muted>}
+          {shown(translations).length >= limit && <Btn ghost label={`Show more (showing ${limit})`} onPress={() => setLimit(limit + 60)} />}
         </>
       )}
 
@@ -173,6 +203,9 @@ export function AudioCatalogue() {
   const [surahQ, setSurahQ] = useState('');
   const [playing, setPlaying] = useState<string>('');
   const [busy, setBusy] = useState('');
+  const [dlOnly, setDlOnly] = useState(false);
+  const [queue, setQueue] = useState<number[]>([]);
+  const queueRef = useRef<number[]>([]);
   const soundRef = useRef<Audio.Sound | null>(null);
   useEffect(() => () => { soundRef.current?.unloadAsync().catch(() => {}); }, []);
 
@@ -180,7 +213,9 @@ export function AudioCatalogue() {
   const reciters = audio.filter(e =>
     (cat === 'All' || reciterCategory(e) === cat) && (!q || matches(q, e.englishName, e.identifier)));
   const selected = audio.find(e => e.identifier === s.reciterEdition);
-  const surahs = SURAHS.filter(x => !surahQ || matches(surahQ, x.name, String(x.n))).slice(0, 30);
+  const surahs = SURAHS.filter(x => (!surahQ || matches(surahQ, x.name, String(x.n))) &&
+    (!dlOnly || !!s.downloads[`surah:${s.reciterEdition}:${x.n}`])).slice(0, 40);
+  const downloadedCount = Object.keys(s.downloads).filter(k => k.startsWith(`surah:${s.reciterEdition}:`)).length;
 
   const playUri = async (uri: string, label: string) => {
     try {
@@ -210,19 +245,28 @@ export function AudioCatalogue() {
     }
   };
 
+  const downloadQueue = async (list: number[]) => {
+    queueRef.current = [...list]; setQueue([...list]);
+    while (queueRef.current.length) {
+      const n = queueRef.current[0];
+      await downloadSurah(n);
+      queueRef.current = queueRef.current.slice(1); setQueue([...queueRef.current]);
+    }
+    setBusy('Download queue finished. Downloaded surahs play offline; manage storage in Offline Packs.');
+  };
+  const removeDownload = async (surah: number) => {
+    const key = `surah:${s.reciterEdition}:${surah}`;
+    try { await FileSystem.deleteAsync(s.downloads[key], { idempotent: true }); } catch {}
+    const next = { ...s.downloads }; delete next[key];
+    update({ downloads: next }); setBusy(`Surah ${surah} download removed.`);
+  };
+
   return (
     <Screen title="Audio" sub="Reciters live via Islamic Network CDN · credit the reciter · recordings are streamed, not bundled">
       <Row>
         <Btn ghost label="My playlists" onPress={() => go('Playlists')} />
-        <TextInput value={q} onChangeText={setQ} placeholder="Search playlists…" accessibilityLabel="Search playlists"
-        style={{ ...inputStyle(theme) }} />
-      <Row>
-        <Muted>Repeat queue:</Muted>
-        {([[1, 'Once'], [2, '×2'], [3, '×3'], [0, 'Loop']] as [number, string][]).map(([v, label]) => (
-          <Btn key={label} ghost={(s.playlistRepeat ?? 1) !== v} label={label} onPress={() => update({ playlistRepeat: v })} />
-        ))}
-      </Row>
-      {!!playing && <Btn label={`Stop (${playing})`} onPress={stop} />}
+        <Btn ghost label="Offline packs" onPress={() => go('Offline')} />
+        {!!playing && <Btn label={`Stop (${playing})`} onPress={stop} />}
       </Row>
       {!!error && <Card><P>{error}</P></Card>}
       <Card>
@@ -245,6 +289,11 @@ export function AudioCatalogue() {
       ))}
       <H>Full-surah listening & offline</H>
       <TextInput value={surahQ} onChangeText={setSurahQ} placeholder="Search surah…" accessibilityLabel="Search surah for audio" style={inputStyle(theme)} />
+      <Row>
+        <Btn ghost={!dlOnly} label={`Downloaded (${downloadedCount})`} onPress={() => setDlOnly(!dlOnly)} />
+        <Btn ghost label="Download next 5" onPress={() => downloadQueue(SURAHS.filter(x => !s.downloads[`surah:${s.reciterEdition}:${x.n}`]).slice(0, 5).map(x => x.n))} />
+        {!!queue.length && <Btn ghost label={`Cancel queue (${queue.length})`} onPress={() => { queueRef.current = []; setQueue([]); setBusy('Queue cancelled after the current file.'); }} />}
+      </Row>
       {!!busy && <Muted>{busy}</Muted>}
       {surahs.map(x => {
         const key = `surah:${s.reciterEdition}:${x.n}`;
@@ -256,7 +305,7 @@ export function AudioCatalogue() {
             <Row>
               <Btn ghost label={playing === x.name ? 'Playing…' : 'Play surah'}
                 onPress={() => playUri(local || surahAudioUrl(s.reciterEdition, x.n), x.name)} />
-              {!local && <Btn ghost label="Download" onPress={() => downloadSurah(x.n)} />}
+              {!local ? <Btn ghost label="Download" onPress={() => downloadSurah(x.n)} /> : <Btn ghost label="Remove download" onPress={() => removeDownload(x.n)} />}
               <Btn ghost label="Read" onPress={() => go('Reader', { surah: x.n })} />
             </Row>
           </Card>

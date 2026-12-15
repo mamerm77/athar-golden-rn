@@ -129,7 +129,7 @@ export async function convertHtoG(ddMmYyyy: string): Promise<string> {
 }
 
 // ---- Nearby mosques (OpenStreetMap / Overpass, ODbL) ----
-export type Mosque = { name: string; lat: number; lon: number; distanceM: number; address?: string };
+export type Mosque = { name: string; lat: number; lon: number; distanceM: number; address?: string; openingHours?: string; phone?: string; website?: string; wheelchair?: string };
 
 export function haversineM(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371000;
@@ -177,6 +177,10 @@ export async function fetchMosques(lat: number, lon: number, radiusM = 3000): Pr
       lon: elLon,
       distanceM: haversineM(lat, lon, elLat, elLon),
       address,
+      openingHours: tags.opening_hours || undefined,
+      phone: tags.phone || tags['contact:phone'] || undefined,
+      website: tags.website || tags['contact:website'] || undefined,
+      wheelchair: tags.wheelchair || undefined,
     });
   }
   return out.sort((a, b) => a.distanceM - b.distanceM).slice(0, 50);
@@ -308,7 +312,7 @@ export async function schedulePrayerNotifications(
 // ---- Halal places (OpenStreetMap / Overpass, ODbL) ----
 // Claim honesty (plan §13/§14): OSM diet:halal tags are community/owner
 // claims, NOT certification. UI must show claim level + provenance.
-export type HalalPlace = { name: string; kind: string; claim: string; distanceM: number; address?: string };
+export type HalalPlace = { name: string; kind: string; claim: string; halalValue: string; distanceM: number; address?: string; lat: number; lon: number; cuisine?: string; openingHours?: string; phone?: string; website?: string };
 export async function fetchHalal(lat: number, lon: number, radiusM = 5000): Promise<HalalPlace[]> {
   const q =
     `[out:json][timeout:25];(` +
@@ -332,8 +336,14 @@ export async function fetchHalal(lat: number, lon: number, radiusM = 5000): Prom
       name: tags.name || tags['name:en'] || 'Unnamed place (OpenStreetMap)',
       kind: tags.amenity || tags.shop || 'place',
       claim: tags['diet:halal'] === 'only' ? 'OSM tag: halal only (community claim, unverified)' : `OSM tag: diet:halal=${tags['diet:halal']} (community claim, unverified)`,
+      halalValue: String(tags['diet:halal'] || ''),
       distanceM: haversineM(lat, lon, elLat, elLon),
       address: [tags['addr:street'], tags['addr:city']].filter(Boolean).join(', ') || undefined,
+      lat: elLat, lon: elLon,
+      cuisine: tags.cuisine || undefined,
+      openingHours: tags.opening_hours || undefined,
+      phone: tags.phone || tags['contact:phone'] || undefined,
+      website: tags.website || tags['contact:website'] || undefined,
     });
   }
   return out.sort((a, b) => a.distanceM - b.distanceM).slice(0, 50);
@@ -376,4 +386,24 @@ export async function scheduleEventReminder(name: string, dateLabel: string): Pr
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when },
   });
   return `Reminder scheduled for ${name} on the estimated date (moon-sighting may shift it).`;
+}
+
+// ---- Phase 12: Fajr reminder (local notification, system sound) ----
+export async function scheduleFajrReminder(on: boolean, fajrTime: string, city: string): Promise<string> {
+  if (Platform.OS === 'web') return on
+    ? 'Fajr reminder preference saved. Scheduling needs the iOS/Android app — not available on web.'
+    : 'Fajr reminder off.';
+  await cancelAtharNotifications('athar-fajr');
+  if (!on) return 'Fajr reminder off.';
+  if (!(await ensureNotifPermission())) return 'Notification permission was not granted.';
+  const m = /^(\d{2}):(\d{2})/.exec(fajrTime || '');
+  if (!m) return 'Fajr time unavailable — reminder not scheduled.';
+  const when = new Date(); when.setHours(Number(m[1]), Number(m[2]), 0, 0);
+  if (when.getTime() <= Date.now()) when.setDate(when.getDate() + 1);
+  await Notifications.scheduleNotificationAsync({
+    identifier: 'athar-fajr',
+    content: { title: 'Fajr', body: `Fajr ${fajrTime.slice(0, 5)} — ${city}. Open Quran Tayiba for your wake challenge.` },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when },
+  });
+  return `Fajr reminder scheduled for ${when.toLocaleDateString()} ${fajrTime.slice(0, 5)} (system sound; a reminder, not a system alarm). Re-open to top up.`;
 }

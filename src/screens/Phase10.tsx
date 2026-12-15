@@ -160,18 +160,18 @@ export function VisualQuran() {
         <Text style={{ fontSize: s.visualMode === 'large' ? 30 : 22, lineHeight: s.visualMode === 'large' ? 52 : 40, textAlign: 'center', color: s.visualMode === 'night' ? '#F3E9CF' : theme.text }}>
           بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
         </Text>
-        <Muted>Preview only — the Mushaf reader keeps its own page colours/night/tajweed settings.</Muted>
+        <Muted>Applied in the surah Reader (night ground, large type, minimal hides translation). The Mushaf reader keeps its own page colours/night/tajweed settings.</Muted>
       </ScriptureCard>
       {modes.map(m => (
         <Card key={m.id}>
           <P style={{ fontWeight: '800' }}>{m.label}{s.visualMode === m.id ? '  ✓ selected' : ''}</P>
           <Muted>{m.note}</Muted>
-          <Btn ghost={s.visualMode === m.id} label={s.visualMode === m.id ? 'Selected' : 'Preview this look'}
+          <Btn ghost={s.visualMode === m.id} label={s.visualMode === m.id ? 'Selected — applied in Reader' : 'Apply this look'}
             onPress={() => update({ visualMode: m.id })} />
         </Card>
       ))}
       <Row>
-        <Btn label="Open Mushaf" onPress={() => go('Mushaf')} />
+        <Btn label="Open Reader" onPress={() => go('Reader', { surah: s.lastReadSurah })} /><Btn ghost label="Open Mushaf" onPress={() => go('Mushaf')} />
         <Btn ghost label="Design packs" onPress={() => go('Designs')} />
       </Row>
       <Muted>Licensed illustrated/visual editions are not bundled — no artwork is copied from reviewed apps (plan §14).</Muted>
