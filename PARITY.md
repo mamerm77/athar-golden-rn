@@ -179,3 +179,38 @@ away from done; nothing is presented as finished that is not.)
   balaghah no verified open dataset; ffmpeg-kit retired 2025.
 - Typecheck + web/Android bundles: see PR. Real-device pass still needed
   (hadith search payload, similarity compute time, video card capture).
+
+## Phase 7 — Quran Tayiba master-plan alignment (2026-12-15)
+Plan: quran-tayiba-all-features-master-plan__1.md is canonical (superset of
+the 33.2k-word file: adds §18 iMuslim360 batch logic + §19 dated schedule;
+registry identical). Product renamed Quran Tayiba in UI/app.json; repo,
+scheme and bundle ids unchanged. RN remains the labelled preview per plan;
+no native codebases started.
+144 registry in src/data/registry.ts (generated from plan §2) + Directory
+search/filter (placement/status) with honest doors: 13 Live · 73 Partial ·
+50 Planned (status door only) · 8 Gated (absent from production nav) ·
+23 Refused (plan §14, listed, never built). 104 open a real screen.
+New/upgraded: Ramadan mode (Hijri countdown estimate, suhoor/iftar, fasting
+log), Friday rhythm (Jumu'ah/Kahf/Mulk), daily-ayah archive (14 days),
+Islamic events (next-occurrence estimates, moon-sighting caveat), Halal
+Nearby (OSM diet:halal, claim-labelled, no certification claim),
+Foundations/Learn pathways + Seerah/kids original outlines (review pending),
+Sadaqa hub honest no-custody labelling. vercel.json SPA rewrite added
+(fixes deep-path 404).
+Remaining by wave: Wave 0/1 hardening + device proof + licences (KFGQPC,
+page images, catalogues) + named scholarly reviewer; R+1 corpora depth
+(tafsir/i'rab licensed, tracker/stats depth, group khatmah accounts);
+R+2 editions/languages depth, ASR spike verdict; R+3 native shell
+(widgets/Watch/closed-app adhan/AR/TV); R+4 gated AI/community/live Q&A
+only if gates pass. Gated: Guide, Dreams, Community, Imam Live, AI hifz,
+recitation coach, teacher sharing, AI assistant.
+Mushaf Library (Amer instruction): all 51 Way2Quran editions listed
+(7 Mushafs/18 Qira'at/26 translations, sizes shown), search/section filter,
+favourites, last-opened, web in-app PDF embed, native external open,
+download-to-device via PDF link. NOT bundled (8.74 GB); streamed from
+media.way2quran.com, credited Way2Quran; redistribution licence NOT
+verified — personal/reference streaming only. Translation Mushafs
+selectable as preferred translation edition (persisted), distinguished
+from ayah-by-ayah text translations. Registry: Mushaf Warsh/Qaloon/
+Indo-Pak remain Partial (PDF editions now reachable; licensed text/page
+data still pending), E-library Partial.

@@ -132,7 +132,7 @@ export function Sadaqa() {
   const { s, update } = useApp();
   const [amt, setAmt] = useState('');
   return (
-    <Screen title="Sadaqa & Giving Ledger" sub="ATHAR never holds funds">
+    <Screen title="Sadaqa & Giving Ledger" sub="Quran Tayiba never holds funds — no custody, no commission">
       <Card>
         <H>Private giving ledger</H>
         {s.ledger.length === 0 && <Muted>Nothing logged yet.</Muted>}

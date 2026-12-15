@@ -16,6 +16,8 @@ import { Learn, Qaida, QaidaLesson, Kids, Hajj, Offline, Widgets } from './src/s
 import { HadithLibrary, HadithCollection, HadithSection, QuranSearch, TopicDetail, VerseVideo } from './src/screens/Phase5';
 import { t, isRTL, StringKey } from './src/i18n';
 import { Index, Feature } from './src/screens/FeatureIndex';
+import { Directory, FeatureDoor, Friday, Archive, Events, Nearby, RamadanMode, Pathways } from './src/screens/Tayiba';
+import { MushafLibrary, PdfViewer } from './src/screens/MushafLibrary';
 
 // Blueprint §3.1: five tabs, forever. Designs lives in Me → Look & Feel;
 // the Feature Index is an internal QA route, never shipped navigation.
@@ -78,13 +80,13 @@ function Shell() {
       case 'Prayer': return <Prayer />;
       case 'Qibla': return <Qibla />;
       case 'Fajr': return <Fajr />;
-      case 'Ramadan': return <Ramadan />;
+      case 'Ramadan': return <RamadanMode />;
       case 'Me': return <Me />;
       case 'Tracker': return <Tracker />;
       case 'Khatmah': return <Khatmah />;
       case 'Zakat': return <Zakat />;
       case 'Calm': return <Calm />;
-      case 'Foundations': return <Foundations />;
+      case 'Foundations': return <Pathways />;
       case 'Sadaqa': return <Sadaqa />;
       case 'Settings': return <Settings />;
       case 'Learn': return <Learn />;
@@ -97,6 +99,14 @@ function Shell() {
       case 'Designs': return <Designs />; // reached via Me → Look & Feel only
       case 'Index': return <Index />; // internal QA only
       case 'Feature': return <Feature params={route.params} />;
+      case 'Directory': return <Directory />;
+      case 'FeatureDoor': return <FeatureDoor params={route.params} />;
+      case 'Friday': return <Friday />;
+      case 'Archive': return <Archive />;
+      case 'Events': return <Events />;
+      case 'Nearby': return <Nearby />;
+      case 'MushafLibrary': return <MushafLibrary />;
+      case 'PdfViewer': return <PdfViewer params={route.params} />;
       default: return <Home />;
     }
   };

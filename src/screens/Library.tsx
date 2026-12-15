@@ -69,7 +69,8 @@ export function Books() {
 
       {cat === 'Quran editions' && (
         <>
-          <Muted>Print editions (page images need a publisher licence — honest placeholder). Text editions below are live via AlQuran Cloud; Quran text may be shown freely, unmodified, with source credit.</Muted>
+          <Card><H>Mushaf Library — 51 PDF editions</H><P>7 Mushafs · 18 Qira'at · 26 translation Mushafs, streamed from Way2Quran (not bundled; licence labelled in library). Translation Mushafs can be set as your preferred translation edition.</P><Btn label="Open Mushaf Library" onPress={() => go('MushafLibrary')} /></Card>
+          <Muted>Print editions below are placeholders pending publisher licence. Text editions are live via AlQuran Cloud; Quran text may be shown freely, unmodified, with source credit.</Muted>
           {MUSHAFS.map(m => (
             <Card key={m.id}><H>{m.name}</H><P>{m.riwayah} · {m.pages} pages</P><Muted>{m.note}</Muted></Card>
           ))}

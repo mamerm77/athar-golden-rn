@@ -33,7 +33,7 @@ export default function Home() {
   const wirdDone = s.khatmahDoneOn === today;
 
   return (
-    <Screen title="ATHAR" sub="أثر — your day, in sequence">
+    <Screen title="Quran Tayiba" sub="Quran · Dhikr · Prayer — your day, in sequence">
       <ArchHero>
         <Badge label={`NEXT PRAYER · ${s.city.toUpperCase()}`} />
         <Text style={{ color: '#fff', fontSize: 34, fontWeight: '800', marginTop: 10 }}>
@@ -98,6 +98,7 @@ export default function Home() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         <Tile label="Quran" route="Quran" />
         <Tile label="Mushafs" route="Mushaf" />
+        <Tile label="Mushaf Library (51)" route="MushafLibrary" />
         <Tile label="Dhikr" route="Dhikr" />
         <Tile label="Prayer" route="Prayer" />
         <Tile label="Qibla" route="Qibla" />
@@ -107,6 +108,10 @@ export default function Home() {
         <Tile label="Tools" route="Tools" />
         <Tile label="Learn" route="Learn" />
         <Tile label="Hajj & Umrah" route="Hajj" />
+        <Tile label="Friday" route="Friday" />
+        <Tile label="Directory" route="Directory" />
+        <Tile label="Events" route="Events" />
+        <Tile label="Halal Nearby" route="Nearby" />
         <Tile label="Me" route="Me" />
       </View>
 

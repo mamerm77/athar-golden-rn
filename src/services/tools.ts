@@ -304,3 +304,37 @@ export async function schedulePrayerNotifications(
     ? `Scheduled ${count} prayer notifications (system default sound — no licensed adhan recording bundled yet). Re-open Timetable weekly to extend.`
     : 'No upcoming prayer times to schedule in this range.';
 }
+
+// ---- Halal places (OpenStreetMap / Overpass, ODbL) ----
+// Claim honesty (plan §13/§14): OSM diet:halal tags are community/owner
+// claims, NOT certification. UI must show claim level + provenance.
+export type HalalPlace = { name: string; kind: string; claim: string; distanceM: number; address?: string };
+export async function fetchHalal(lat: number, lon: number, radiusM = 5000): Promise<HalalPlace[]> {
+  const q =
+    `[out:json][timeout:25];(` +
+    `node["diet:halal"](around:${radiusM},${lat},${lon});` +
+    `way["diet:halal"](around:${radiusM},${lat},${lon});` +
+    `);out center tags 80;`;
+  const r = await fetch('https://overpass-api.de/api/interpreter', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'QuranTayiba/1.0 (Quran and Dhikr app)' },
+    body: `data=${encodeURIComponent(q)}`,
+  });
+  if (!r.ok) throw new Error(r.status === 429 || r.status === 504 ? 'OpenStreetMap Overpass is busy right now — try again in a minute.' : `Halal search failed (${r.status})`);
+  const j = await r.json();
+  const out: HalalPlace[] = [];
+  for (const el of j.elements || []) {
+    const elLat = el.lat ?? el.center?.lat;
+    const elLon = el.lon ?? el.center?.lon;
+    if (typeof elLat !== 'number' || typeof elLon !== 'number') continue;
+    const tags = el.tags || {};
+    out.push({
+      name: tags.name || tags['name:en'] || 'Unnamed place (OpenStreetMap)',
+      kind: tags.amenity || tags.shop || 'place',
+      claim: tags['diet:halal'] === 'only' ? 'OSM tag: halal only (community claim, unverified)' : `OSM tag: diet:halal=${tags['diet:halal']} (community claim, unverified)`,
+      distanceM: haversineM(lat, lon, elLat, elLon),
+      address: [tags['addr:street'], tags['addr:city']].filter(Boolean).join(', ') || undefined,
+    });
+  }
+  return out.sort((a, b) => a.distanceM - b.distanceM).slice(0, 50);
+}
