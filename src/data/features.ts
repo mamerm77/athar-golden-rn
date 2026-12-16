@@ -94,7 +94,7 @@ export const FEATURES:Feature[]=[
 {app:"Golden Quran",name:"Qaloon riwayah",route:"feature",status:"ui"},
 {app:"Golden Quran",name:"Line-by-line Mushaf",route:"feature",status:"ui"},
 {app:"Golden Quran",name:"Topic colour-coding",route:"feature",status:"placeholder"},
-{app:"Golden Quran",name:"Linguistics i'rab/morphology",route:"feature",status:"placeholder"},
+{app:"Golden Quran",name:"Linguistics i'rab/morphology",route:"Morphology",status:"ui"},
 {app:"Golden Quran",name:"Mutashabihat",route:"feature",status:"placeholder"},
 {app:"Golden Quran",name:"Share ayah video",route:"feature",status:"placeholder"},
 {app:"Golden Quran",name:"Playlists & repeat ranges",route:"feature",status:"ui"},
