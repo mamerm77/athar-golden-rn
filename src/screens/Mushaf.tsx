@@ -4,6 +4,7 @@ import {
   ActivityIndicator, PanResponder, useWindowDimensions,
 } from 'react-native';
 import { useApp } from '../store/AppContext';
+import { BundledMushaf, RiwayahReader } from './QulReaders';
 import { SURAHS } from '../data/surahs';
 import {
   fetchPage, prefetchPage, getCachedPageSync, pageForSurah, juzForPage,
@@ -16,8 +17,9 @@ import {
 // Naskh Arabic inside a gold frame — no page images (King Fahd licence not
 // held). Page turning is RTL (next page to the left, swipe right / use Next);
 // the scrubber strip runs LTR by page number for quick jumping.
-// Warsh / Qaloon / Indo-Pak are honest placeholders: Hafs text is never
-// shown under another riwayah's name.
+// Bundled QUL/DigitalKhatt editions (src/screens/QulReaders.tsx):
+// Madani DK V1 + Indo-Pak 15 page layouts, Warsh + Qaloon real ayah text.
+// Hafs text is never shown under another riwayah's name.
 
 type BgId = 'cream' | 'white' | 'sepia' | 'night';
 const BG_ORDER: BgId[] = ['cream', 'white', 'sepia', 'night'];
@@ -30,9 +32,10 @@ const PALETTES: Record<BgId, { bg: string; text: string; muted: string; frame: s
 const BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 const EDITIONS = [
   { id: 'hafs', label: 'Hafs Madani' },
-  { id: 'warsh', label: 'Warsh' },
-  { id: 'qaloon', label: 'Qaloon' },
-  { id: 'indopak', label: 'Indo-Pak' },
+  { id: 'madani-dk', label: 'Madani DK V1' },
+  { id: 'indopak', label: 'Indo-Pak 15' },
+  { id: 'warsh', label: 'Warsh text' },
+  { id: 'qaloon', label: 'Qaloon text' },
 ] as const;
 type EditionId = (typeof EDITIONS)[number]['id'];
 
@@ -255,7 +258,7 @@ export function Mushaf({ params }: any) {
     const p = clampPage(params?.page ?? (s.mushafPage || s.mushafPositions.hafs || 1));
     return spread && p % 2 === 0 ? p - 1 : p;
   });
-  const [edition, setEdition] = useState<EditionId>('hafs');
+  const [edition, setEdition] = useState<EditionId>(params?.edition ?? 'hafs');
   const [jumpOpen, setJumpOpen] = useState(false);
   const [surahQuery, setSurahQuery] = useState('');
   const [pageInput, setPageInput] = useState('');
@@ -433,29 +436,23 @@ export function Mushaf({ params }: any) {
         </TouchableOpacity>
         <Text style={{ fontSize: 22, fontWeight: '800', color: theme.deep }}>Mushaf</Text>
         <Text style={{ color: theme.muted, fontWeight: '700', fontSize: 12.5 }}>
-          Page {current}{spread && current < MUSHAF_PAGES ? `–${current + 1}` : ''} / {MUSHAF_PAGES} · Juz {juzForPage(current)}
+          {edition === 'hafs'
+            ? `Page ${current}${spread && current < MUSHAF_PAGES ? `–${current + 1}` : ''} / ${MUSHAF_PAGES} · Juz ${juzForPage(current)}`
+            : EDITIONS.find(e => e.id === edition)?.label}
         </Text>
       </View>
 
-      {/* Editions — only Hafs Madani is real; others never borrow its text */}
+      {/* Editions — Hafs streamed (QF) + bundled QUL/DigitalKhatt editions */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
         {EDITIONS.map(ed => (
           <Chip key={ed.id} theme={theme} label={ed.label} active={edition === ed.id} onPress={() => setEdition(ed.id)} />
         ))}
       </View>
 
-      {edition !== 'hafs' ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 12 }}>
-          <Text style={{ fontSize: 18, fontWeight: '800', color: theme.deep, textAlign: 'center' }}>
-            {EDITIONS.find(e => e.id === edition)?.label} edition not available yet
-          </Text>
-          <Text style={{ color: theme.muted, textAlign: 'center', lineHeight: 20, marginVertical: 10 }}>
-            We do not hold a licensed {EDITIONS.find(e => e.id === edition)?.label} text or page-image
-            pack, so this edition stays an honest placeholder — Hafs text is never shown under another
-            riwayah's name. Your saved position for this edition is kept for when it lands.
-          </Text>
-          <Chip theme={theme} label="Read Hafs Madani" active onPress={() => setEdition('hafs')} />
-        </View>
+      {edition === 'madani-dk' || edition === 'indopak' ? (
+        <BundledMushaf key={edition} id={edition} />
+      ) : edition === 'warsh' || edition === 'qaloon' ? (
+        <RiwayahReader key={edition} id={edition} />
       ) : (
         <>
           {/* Controls */}

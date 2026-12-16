@@ -91,7 +91,7 @@ export const FEATURES:Feature[]=[
 {app:"Athkar",name:"Widget designer",route:"feature",status:"placeholder"},
 {app:"Athkar",name:"TV app",route:"feature",status:"placeholder"},
 {app:"Athkar",name:"Hijri icon",route:"feature",status:"placeholder"},
-{app:"Golden Quran",name:"Qaloon riwayah",route:"feature",status:"placeholder"},
+{app:"Golden Quran",name:"Qaloon riwayah",route:"feature",status:"ui"},
 {app:"Golden Quran",name:"Line-by-line Mushaf",route:"feature",status:"ui"},
 {app:"Golden Quran",name:"Topic colour-coding",route:"feature",status:"placeholder"},
 {app:"Golden Quran",name:"Linguistics i'rab/morphology",route:"feature",status:"placeholder"},
