@@ -38,8 +38,11 @@ npm run typecheck   # tsc --noEmit — passing
   (Phase 6) rendering line-by-line text from Quran Foundation layout data —
   RTL paging, thumbnail scrubber, jump surah/juz/page, hizb/rub markers,
   tajweed colours, night/page colours, two-page spread, scroll mode,
-  tap-ayah bookmark/note. No page images (King Fahd licence not held);
-  Warsh/Qaloon/Indo-Pak labelled placeholders.
+  tap-ayah bookmark/note. No page images (King Fahd licence not held).
+  Bundled QUL/DigitalKhatt editions (offline): Madani DK V1 (604pp) +
+  Indo-Pak 15 (610pp) page layouts, Warsh + Qaloon real ayah text
+  readers (search/jump, Madani counting) — credits/licences in
+  QUL-CREDITS.md.
 - Languages (Phase 6): 12 core UI packs (en/ar/ur/id/tr/fr/ms/bn/hi/fa/ru/es,
   48 keys, RTL ar/ur/fa, computed coverage in Settings; machine-assisted,
   pending native review; Golden has 27).

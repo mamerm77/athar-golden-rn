@@ -57,7 +57,7 @@ export function Phase13Hub() {
 
 // ---------- Licence / review decision brief for Amer ----------
 const DECISIONS: { id: string; title: string; who: string; what: string; blocks: string; next: string }[] = [
-  { id: 'kfgqpc', title: 'Mushaf page images (Hafs/Warsh/Qaloon/Indo-Pak/Fahd)', who: 'Amer → King Fahd Complex / publishers', what: 'Written redistribution licence per edition, or accept line-rendered text + streamed Way2Quran PDFs only. Way2Quran redistribution licence is unverified — confirm permission before store release.', blocks: 'Mushaf Hafs/Warsh/Fahd/Indo-Pak, Line-by-line, Qaloon, Nurani (Planned)', next: 'Email KFGQPC licensing; record reply in PARITY.' },
+  { id: 'kfgqpc', title: 'Mushaf page images (Hafs/Warsh/Qaloon/Indo-Pak/Fahd)', who: 'Amer → King Fahd Complex / publishers', what: 'Written redistribution licence per edition, or accept line-rendered text + streamed Way2Quran PDFs only. Way2Quran redistribution licence is unverified — confirm permission before store release.', blocks: 'Mushaf Hafs/Warsh/Fahd/Indo-Pak, Line-by-line, Qaloon page layout, Nurani (Planned)', next: 'Email KFGQPC licensing; record reply in PARITY.' },
   { id: 'catalogue', title: 'Translations / tafsir / reciters at Golden scale (200/60/70)', who: 'Amer → each publisher/reciter estate', what: 'Per-title licence: stream vs download vs bundle, territory, fee. Current catalogues stream credited via AlQuran Cloud / Quran Foundation (cache ≤6 days, no redistribution).', blocks: '200/60/70 catalogue ops; offline translation/tafsir packs', next: 'Pick top 20 titles by demand; request terms.' },
   { id: 'audio', title: 'Adhan / muezzin / ney-oud / special Fajr / ruqyah recordings', who: 'Amer → muezzins/reciters/labels, or commission', what: 'Licence a named recording set, or commission originals with written rights. Until then: system sound + user-imported audio only.', blocks: 'Adhan library, Muezzin library, Ney/oud, Special Fajr adhan, Ruqyah library', next: 'Shortlist 3 muezzins; get quotes.' },
   { id: 'hadith-rights', title: 'Hadith English translation rights', who: 'Amer / reviewer → translators & publishers', what: 'hadith-api English translators are unnamed; identify rights holders per collection or replace with a licensed translation. Arabic classical text is not the issue.', blocks: 'Hadith 9 collections (store/commercial release)', next: 'Rights audit per collection; document provenance.' },
@@ -653,11 +653,11 @@ export function CatalogueHealth() {
 export function MushafEditions() {
   const { s, go } = useApp();
   const eds: [string, string, string][] = [
-    ['Hafs (Madani)', '604-page line-rendered reader + Library PDF', 'Page images need KFGQPC licence'],
-    ['Warsh', 'Library PDF (Arabic, included) + position saved', 'Licensed text/page data pending'],
+    ['Hafs (Madani)', '604-page line-rendered reader (streamed) + bundled Madani DK V1 604pp offline + Library PDF', 'Page images/glyph fonts need KFGQPC licence'],
+    ['Warsh', 'Real ayah text reader bundled offline (6,213 ayat, Madani counting, search/jump) + Library PDF', 'No page layout in QUL; text licence not yet confirmed'],
     ['Fahd (King Fahd)', 'Library PDF editions', 'Publisher licence pending'],
-    ['Indo-Pak', 'Library PDF + position saved', 'Licensed text/page data pending'],
-    ['Qaloon', 'Planned — Library PDFs reachable', 'Licensed edition pending'],
+    ['Indo-Pak', 'Bundled 15-line page reader offline (610pp, DigitalKhatt font) + Library PDF', 'Device/scholarly check pending'],
+    ['Qaloon', 'Real ayah text reader bundled offline (6,214 ayat, Madani counting, search/jump) + Library PDFs', 'No page layout in QUL; text licence not yet confirmed'],
     ['Nurani', 'Planned — no screen faked', 'Licensed edition pending'],
   ];
   return (
@@ -668,7 +668,7 @@ export function MushafEditions() {
       <Card>
         <P>Saved positions: {Object.entries(s.mushafPositions).map(([k, v]) => `${k} p.${v}`).join(' · ')}</P>
         <Row><Btn label="Open Mushaf reader" onPress={() => go('Mushaf')} /><Btn ghost label="Mushaf Library (51)" onPress={() => go('MushafLibrary')} /></Row>
-        <Muted>Arabic editions are included by default and read immediately (streamed/cached, credited Way2Quran); translation books download only on your tap of Add → Download. Redistribution licence unverified — Decision Brief.</Muted>
+        <Muted>Arabic editions are included by default: QUL/DigitalKhatt packs are bundled offline (QUL-CREDITS.md), Library PDFs stream/cache credited to Way2Quran; translation books download only on your tap of Add → Download. Redistribution licence unverified — Decision Brief.</Muted>
       </Card>
     </Screen>
   );

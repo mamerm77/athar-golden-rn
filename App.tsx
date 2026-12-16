@@ -22,6 +22,7 @@ import { DeskClock, ShareCards, HifzReview, Journal, FocusMode, MoreTools } from
 import { Phase9Hub, FamilyCircle, Schools, RootGalaxy, TafsirLibrary, TasbihNotes, TimetablePdf, MasjidMode, LegacyLetters, TouchCloth, SharePrivacy } from './src/screens/Phase9';
 import { Phase10Hub, TopicColours, GroupKhatmah, MajlisQR, VisualQuran, LanguageDepth, WidgetDesigner, GiftPool, CalmSounds, CarTv } from './src/screens/Phase10';
 import { Phase12Hub } from './src/screens/Phase12';
+import { loadDigitalKhattFonts } from './src/services/dkFonts';
 import { Phase13Hub, DecisionBrief, VoiceCommands, MutashabihatLab, MajlisStudio, CompanionStudio, CharityCheck, UserAudio, OfflinePlanner, LanguageRequests, RootLab, TajweedLab, StudyProgress, WidgetExport, VideoStudio, CatalogueHealth, MushafEditions, PrintStudio, ArQibla, HadithStudy, HisnPlan, QaidaReport, TopicLab } from './src/screens/Phase13';
 
 // Blueprint §3.1: five tabs, forever. Designs lives in Me → Look & Feel;
@@ -210,7 +211,13 @@ function Shell() {
 }
 export default function App() {
   // Bundled Noto Naskh Arabic (SIL OFL 1.1) for vowelled text — ATH-01 lesson.
-  useFonts({ NotoNaskhArabic_400Regular, NotoNaskhArabic_700Bold });
+  // DigitalKhatt Old Madina + IndoPak (SIL OFL 1.1, via QUL CDN) for the
+  // bundled Madani DK V1 / Indo-Pak 15 page layouts — see QUL-CREDITS.md.
+  useFonts({
+    NotoNaskhArabic_400Regular,
+    NotoNaskhArabic_700Bold,
+  });
+  useEffect(() => { loadDigitalKhattFonts(); }, []);
   return (
     <AppProvider>
       <Shell />

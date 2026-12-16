@@ -93,7 +93,7 @@
 | Athkar | Widget designer | placeholder | Feature Index → Widget designer |
 | Athkar | TV app | placeholder | Feature Index → TV app |
 | Athkar | Hijri icon | placeholder | Feature Index → Hijri icon |
-| Golden Quran | Qaloon riwayah | placeholder | Feature Index → Qaloon riwayah |
+| Golden Quran | Qaloon riwayah | ui | Feature Index → Qaloon riwayah |
 | Golden Quran | Line-by-line Mushaf | ui | Feature Index → Line-by-line Mushaf |
 | Golden Quran | Topic colour-coding | placeholder | Feature Index → Topic colour-coding |
 | Golden Quran | Linguistics i'rab/morphology | placeholder | Feature Index → Linguistics i'rab/morphology |
@@ -197,3 +197,11 @@ Charity Check, Your Audio import, Offline Planner, Language Requests,
 Root Lab, Tajweed Lab, Study Progress, Widget Export, Video Studio
 (web WebM), Catalogue Health, Mushaf Editions, Print Studio, AR Qibla
 (web camera), Hadith Study, Hisn Plan, Qaida Report, Topic Lab.
+
+## QUL / DigitalKhatt integration (2026-12-16)
+Bundled offline Arabic editions in Mushaf: Madani DK V1 page layout
+(604pp), Indo-Pak 15 page layout (610pp), Warsh + Qaloon real ayah
+text readers (search/jump, Madani counting). DigitalKhatt MIT text +
+OFL fonts via QUL; credit + licence ledger in QUL-CREDITS.md.
+Registry 86 Live / 46 Partial / 4 Planned / 8 Gated / 23 Refused
+(Qaloon Planned→Partial).
