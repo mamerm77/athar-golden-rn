@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Share, Platform, Animated } from 'react-native';
-import { Audio } from 'expo-av';
-import * as FileSystem from 'expo-file-system';
+import { playAudioUri, SoundHandle } from '../services/audio';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
-import ViewShot, { captureRef } from 'react-native-view-shot';
+import ViewShot, { captureRef, ViewShotRef } from 'react-native-view-shot';
 import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row, Badge } from '../components/ui';
 import { SURAHS } from '../data/surahs';
 import {
@@ -277,8 +277,8 @@ export function VerseVideo({ params }: any) {
   const global: number = params?.global || ayah;
   const ref = `${SURAHS[surah - 1].name} ${surah}:${ayah}`;
   const fade = useRef(new Animated.Value(0)).current;
-  const shotRef = useRef<ViewShot>(null);
-  const soundRef = useRef<Audio.Sound | null>(null);
+  const shotRef = useRef<ViewShotRef>(null);
+  const soundRef = useRef<SoundHandle | null>(null);
   const [status, setStatus] = useState('');
   const [playing, setPlaying] = useState(false);
   useEffect(() => {
@@ -287,16 +287,13 @@ export function VerseVideo({ params }: any) {
       Animated.delay(2400),
       Animated.timing(fade, { toValue: 0.25, duration: 1200, useNativeDriver: true }),
     ])).start();
-    return () => { soundRef.current?.unloadAsync().catch(() => {}); };
+    return () => { soundRef.current?.unload().catch(() => {}); };
   }, []);
   const play = async () => {
     try {
-      await soundRef.current?.unloadAsync().catch(() => {});
-      const { sound } = await Audio.Sound.createAsync(
-        { uri: ayahAudioUrl(s.reciterEdition, global) }, { shouldPlay: true });
-      soundRef.current = sound;
+      await soundRef.current?.unload().catch(() => {});
+      soundRef.current = await playAudioUri(ayahAudioUrl(s.reciterEdition, global), () => setPlaying(false));
       setPlaying(true);
-      sound.setOnPlaybackStatusUpdate(st => { if (st.isLoaded && st.didJustFinish) setPlaying(false); });
     } catch { setStatus('Could not play recitation. Check your connection.'); }
   };
   const shareCard = async () => {

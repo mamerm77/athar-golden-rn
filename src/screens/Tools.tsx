@@ -11,7 +11,7 @@ import {
   ActivityIndicator, Linking, Share, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { Audio } from 'expo-av';
+import { playAudioUri, SoundHandle } from '../services/audio';
 import * as Location from 'expo-location';
 import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row, Tile, Badge } from '../components/ui';
 import { useApp, todayKey } from '../store/AppContext';
@@ -343,7 +343,7 @@ export function HisnChapter({ params }: any) {
   const creditedRef = useRef(false); // logActivity once only, even after restart
   const [audioError, setAudioError] = useState('');
   const [playingKey, setPlayingKey] = useState('');
-  const soundRef = useRef<Audio.Sound | null>(null);
+  const soundRef = useRef<SoundHandle | null>(null);
 
   const done = items.length > 0 && i >= items.length;
   const item: HisnItem | undefined = items[Math.min(i, Math.max(0, items.length - 1))];
@@ -352,11 +352,11 @@ export function HisnChapter({ params }: any) {
 
   const stopAudio = async () => {
     setPlayingKey('');
-    try { await soundRef.current?.stopAsync(); } catch { /* already stopped */ }
-    try { await soundRef.current?.unloadAsync(); } catch { /* already unloaded */ }
+    try { await soundRef.current?.stop(); } catch { /* already stopped */ }
+    try { await soundRef.current?.unload(); } catch { /* already unloaded */ }
     soundRef.current = null;
   };
-  useEffect(() => () => { soundRef.current?.unloadAsync().catch(() => {}); }, []);
+  useEffect(() => () => { soundRef.current?.unload().catch(() => {}); }, []);
 
   useEffect(() => {
     update({ hisnRecent: [chapterId, ...(s.hisnRecent || []).filter(x => x !== chapterId)].slice(0, 12) });
@@ -411,12 +411,8 @@ export function HisnChapter({ params }: any) {
     setAudioError('');
     try {
       await stopAudio();
-      const { sound } = await Audio.Sound.createAsync({ uri: it.audio }, { shouldPlay: true });
-      soundRef.current = sound;
+      soundRef.current = await playAudioUri(it.audio, () => setPlayingKey(''));
       setPlayingKey(key);
-      sound.setOnPlaybackStatusUpdate(st => {
-        if (st.isLoaded && st.didJustFinish) setPlayingKey('');
-      });
     } catch {
       setPlayingKey('');
       setAudioError('Audio could not be played — check your connection. The text and counter still work offline once loaded.');

@@ -400,3 +400,19 @@ shareable). Remaining Partial/Planned cannot finish in code alone:
     share, paging, RTL, deep links, camera/mic permissions).
 Remaining Partial (45) blockers are exactly the groups above; remaining
 Planned (5): 3D island, QuranTV/Live, Qaloon, Nurani, linguistics.
+
+## Expo SDK 58 upgrade (2026-12-15)
+
+Upgraded SDK 52 → **SDK 58** (expo ~58.1.3, React Native 0.88.2, React
+19.3.0) so the current App Store / Google Play Expo Go — which only opens
+the latest SDK — can run the app on a physical iPhone/Android for the
+real-device pass. All Expo packages pinned to SDK 58 bundled versions.
+Breaking changes handled: `expo-av` (removed from Expo Go in SDK 55)
+replaced by `expo-audio` via `src/services/audio.ts` (same play/stop/
+unload/on-finish behaviour at the 5 call sites: reader, audio catalogue,
+playlists, Hisn, verse card); `expo-file-system` legacy API now imported
+from `expo-file-system/legacy` (root export is the new File/Directory API
+and legacy names throw); React 19 / RN 0.88 type fixes (Linking handler,
+ScrollView/ViewShot refs, FlatList header). Verified: typecheck pass,
+web export (title "Quran Tayiba", markers present), Android Hermes
+bundle pass. Not yet verified on a real device — that is the next step.

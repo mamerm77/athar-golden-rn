@@ -10,6 +10,10 @@ scaffold claim audit, and content-licensing needs.
 
 ## Run it (Expo Go)
 
+Expo SDK 58 (React Native 0.88) — use the current Expo Go from the
+App Store / Google Play; older Expo Go builds will refuse this project.
+Node 22.13+ (or 24.3+) required.
+
 ```bash
 npm install
 npx expo start

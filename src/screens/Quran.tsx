@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Share } from 'react-native';
-import { Audio } from 'expo-av';
+import { playAudioUri, SoundHandle } from '../services/audio';
 import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row } from '../components/ui';
 import { SURAHS } from '../data/surahs';
 import { fetchSurah, Ayah } from '../services/api';
@@ -83,7 +83,7 @@ export function Reader({ params }: any) {
   const [playing, setPlaying] = useState<number | null>(null);
   const [focusIdx, setFocusIdx] = useState(0);
   const [showTools, setShowTools] = useState(false);
-  const soundRef = useRef<Audio.Sound | null>(null);
+  const soundRef = useRef<SoundHandle | null>(null);
   const ayahsRef = useRef<Ayah[]>([]);
   ayahsRef.current = ayahs;
 
@@ -95,7 +95,7 @@ export function Reader({ params }: any) {
       .catch(() => { if (alive) setState('error'); });
     return () => {
       alive = false;
-      soundRef.current?.unloadAsync().catch(() => {});
+      soundRef.current?.unload().catch(() => {});
       soundRef.current = null;
     };
   }, [n, s.translationEdition, s.reciterEdition]);
@@ -111,26 +111,21 @@ export function Reader({ params }: any) {
     if (!isRepeat) repeatsRef.current = 0;
     const a = list[index];
     try {
-      await soundRef.current?.unloadAsync().catch(() => {});
-      const { sound } = await Audio.Sound.createAsync({ uri: a.audio }, { shouldPlay: true });
-      soundRef.current = sound;
+      await soundRef.current?.unload().catch(() => {});
+      soundRef.current = await playAudioUri(a.audio, () => {
+        if (s.repeatAyah > 1 && repeatsRef.current < s.repeatAyah - 1) {
+          repeatsRef.current += 1;
+          playFrom(index, true);
+        } else playFrom(index + 1);
+      });
       setPlaying(a.n);
       update({ lastRead: `${SURAHS[n - 1].name} ${n}:${a.n}`, lastReadSurah: n, lastReadAyah: a.n });
-      sound.setOnPlaybackStatusUpdate(st => {
-        if (st.isLoaded && st.didJustFinish) {
-          // Repeat this ayah (repeatAyah times total) before advancing.
-          if (s.repeatAyah > 1 && repeatsRef.current < s.repeatAyah - 1) {
-            repeatsRef.current += 1;
-            playFrom(index, true);
-          } else playFrom(index + 1);
-        }
-      });
     } catch {
       setPlaying(null);
     }
   };
   const stop = async () => {
-    await soundRef.current?.stopAsync().catch(() => {});
+    await soundRef.current?.stop().catch(() => {});
     setPlaying(null);
   };
   const mark = (key: string) => {
