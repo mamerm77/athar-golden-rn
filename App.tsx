@@ -23,6 +23,7 @@ import { Phase9Hub, FamilyCircle, Schools, RootGalaxy, TafsirLibrary, TasbihNote
 import { Phase10Hub, TopicColours, GroupKhatmah, MajlisQR, VisualQuran, LanguageDepth, WidgetDesigner, GiftPool, CalmSounds, CarTv } from './src/screens/Phase10';
 import { Phase12Hub } from './src/screens/Phase12';
 import { QulCatalogue } from './src/screens/QulCatalogue';
+import { Morphology } from './src/screens/Morphology';
 import { loadDigitalKhattFonts } from './src/services/dkFonts';
 import { Phase13Hub, DecisionBrief, VoiceCommands, MutashabihatLab, MajlisStudio, CompanionStudio, CharityCheck, UserAudio, OfflinePlanner, LanguageRequests, RootLab, TajweedLab, StudyProgress, WidgetExport, VideoStudio, CatalogueHealth, MushafEditions, PrintStudio, ArQibla, HadithStudy, HisnPlan, QaidaReport, TopicLab } from './src/screens/Phase13';
 
@@ -51,6 +52,7 @@ function Shell() {
       else if (head === 'majlis') { setTab('Me'); go('MajlisStudio'); }
       else if (head === 'voice') { setTab('Quran'); go('VoiceCommands'); }
       else if (head === 'qul') { setTab('Quran'); go('QulCatalogue'); }
+      else if (head === 'morphology') { setTab('Quran'); go('Morphology'); }
     };
     Linking.getInitialURL().then(handle).catch(() => {});
     const sub = Linking.addEventListener('url', e => handle(e.url));
@@ -146,6 +148,7 @@ function Shell() {
       case 'CarTv': return <CarTv />;
       case 'Phase12': return <Phase12Hub />;
       case 'QulCatalogue': return <QulCatalogue />;
+      case 'Morphology': return <Morphology params={route.params} />;
       case 'Phase13': return <Phase13Hub />;
       case 'DecisionBrief': return <DecisionBrief />;
       case 'VoiceCommands': return <VoiceCommands />;

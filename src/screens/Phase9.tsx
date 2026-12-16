@@ -158,9 +158,10 @@ export function RootGalaxy() {
         </Card>
       ))}
       <Card>
-        <P>Full morphology/i‘rab needs a licensed dataset (plan R+2) — this galaxy is an original starter set, not a morphology corpus.</P>
+        <P>Full lemma/POS morphology is live in Morphology & Linguistics (QuranMorph CC BY pack); i‘rab remains Partial. This galaxy is an original starter set.</P>
         <Row>
           <Btn ghost label="Word by word (ayah detail)" onPress={() => go('Reader', { surah: 1 })} />
+          <Btn ghost label="Morphology & Linguistics" onPress={() => go('Morphology')} />
           <Btn ghost label="Search the Quran" onPress={() => go('Search')} />
         </Row>
       </Card>

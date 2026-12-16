@@ -25,7 +25,7 @@ Status key: **done** = works in this build · **partial** = real but incomplete 
 | Flowing text reader, 114 surahs | done | `Reader` — Uthmani via AlQuran Cloud, search, resume position. Offline pack still needed |
 | Translation alongside (70+ in Golden) | partial | Phase 2: 124 translation editions live via AlQuran Cloud, selectable in Books → Translations and used in reader (streamed, translator credited; not bundled). Golden 160 needs per-title licences/offline packs |
 | Tafsir (60+ books) | partial | Phase 2: 20 Quran Foundation + 6 AlQuran Cloud tafsirs live per-ayah in Ayah details, selectable in Books → Tafsir. Golden 82 needs per-title licences + offline packs |
-| Word meanings / i'rab / morphology / rhetoric / asbab | partial | Phase 2 word-by-word live (Quran Foundation). Phase 5 licence check: QAC v0.4 GPL verbatim-only; MASAQ CC BY-NC 3.0 (non-commercial); QuranMorph CC BY 4.0 via download form, no API; asbab Tafsir Center CC BY 4.0 SQLite (201 ayahs, no query API); balaghah no verified open dataset. Blockers named in Books → Linguistics; needs Amer licence-route decision + scholarly proofread |
+| Word meanings / i'rab / morphology / rhetoric / asbab | partial | Word-by-word live (Quran Foundation). 2026-12-16 morphology live: QuranMorph CC BY 4.0 (SinaLab, verified live; lemma+POS 77,429 words) as download-on-request pack, per-word in Ayah details, lemma occurrences, computed root matching (labelled heuristic — dataset has no roots), 10 original grammar lessons. I'rab Partial: no syntax in dataset, no parse invented. QAC GPL/MASAQ CC BY-NC unused; asbab/balaghah still no wired open dataset; scholarly proofread pending |
 | Mutashabihat (similar verses) | partial | Phase 5: computed on-device from Uthmani text (normalised token+bigram Jaccard/containment) in Ayah details, tap to open, % similarity. Validated 55:13 refrain=100%, 94:5→94:6 top, 2:255→3:2 top-3. Labelled computed; scholarly review pending |
 | Tajweed colour text, enlarged mode | partial | Phase 6: tajweed colour layer live in Mushaf reader from Quran Foundation tajweed markup (rule-coloured segments, enlarged ×1.25 when on, night variants). Flowing reader tajweed + scholarly colour-standard review pending |
 | Topic colours | partial | Phase 5: 338 QSAC topics (CC BY 4.0) via islamic.app API, Athar domain colour palette, topic pages with ayahs. LLM-assisted annotation + human review per QSAC; scholarly review pending. Reader inline topic colouring not yet |
@@ -488,3 +488,35 @@ translator/author/reciter's. Verified: typecheck, web + Android
 bundles, live edition counts and pack endpoints (6,236 ayat).
 Unverified: real-device pack download/storage, QUL page-refresh parsing
 on device, scholarly spot-check of matched titles.
+
+
+## Morphology + linguistics (2026-12-16)
+
+Registry **86 Live · 47 Partial · 3 Planned · 8 Gated · 23 Refused**
+(Linguistics i'rab/morphology Planned -> Partial; remaining Planned:
+3D island journey, QuranTV/Live, Nurani edition).
+
+Licence verified live 2026-12-16: SinaLab resources page lists Quran
+Morphology (CC-BY-4.0); paper Akra, Hammouda & Jarrar 2025,
+arXiv:2506.18148 — 77,429 tokens manually lemmatized + POS-tagged
+(SAMA/Qabas tagset). Authors' download is form-gated
+(sina.birzeit.edu/quran), so the pack fetches their verbatim CC BY
+distribution from its public mirror (taziksh/quran-frequencies, pinned
+commit 079cdc7; 31.8 MB CSV) only when the user taps Add -> Download,
+parses it into a compact on-device index (progress/cancel/remove,
+storage shown), and attributes QuranMorph wherever shown. Nothing
+bundled. Column names are matched by pattern and row/ayah counts
+validated (>=70k words, >=6k ayat) before saving, so a format change
+fails loudly instead of misaligning words.
+
+Shipped: per-word lemma + POS (Arabic tag + English label) in Ayah
+details and a Morphology screen (`athar://morphology`, Books ->
+Linguistics door); any-ayah word analysis; lemma search with every
+occurrence (tap -> Ayah details); root explorer over 52 curated roots
+plus free root letters, matching root consonants inside lemmas
+on-device — **computed heuristic, labelled**, because QuranMorph
+annotates no roots; 10 original grammar lessons (review pending).
+**I'rab is Partial, named in-app**: the dataset has no syntax and no
+per-word parse is invented; a licensed syntax corpus + scholarly
+proofread remain Decision Brief items. QAC (GPL verbatim-only) and
+MASAQ (CC BY-NC) remain unused.

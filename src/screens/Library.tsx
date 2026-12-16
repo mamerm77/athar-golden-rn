@@ -15,6 +15,7 @@ import {
 import { useApp } from '../store/AppContext';
 import { HADITH_COLLECTIONS, similarVerses, SimilarVerse } from '../services/phase5';
 import { packAyahText } from '../services/qulCatalogue';
+import { MorphologyCard } from './Morphology';
 
 // Phase 2 — Books library + Audio catalogue. Canonical home: Quran tab doors
 // (blueprint: one canonical home, doors elsewhere; never a 6th tab).
@@ -174,8 +175,9 @@ export function Books() {
             <Muted>Displayed in-app under Quran Foundation Developer Terms; cache ≤ 1 week.</Muted>
           </Card>
           <Card>
-            <H>Grammar (i'rab) · Morphology — licence-blocked, named</H>
-            <P>Checked 2026-12-15: Quranic Arabic Corpus v0.4 is GPL with verbatim-only terms; MASAQ (131K morphological + 123K syntactic entries) is CC BY-NC 3.0 — non-commercial only; QuranMorph is CC BY 4.0 but distributed by download form with no live API. None is wired until Amer accepts a licence route (NC-only, GPL pack, or QuranMorph pack) plus scholarly proofreading. Word meanings above stay live meanwhile.</P>
+            <H>Morphology & linguistics — QuranMorph pack, live</H>
+            <P>Amer chose the QuranMorph route (CC BY 4.0, verified on SinaLab 2026-12-16): download-on-request pack with lemma + part-of-speech for 77,429 words, per-word analysis in Ayah details, lemma occurrences, computed root explorer and original grammar lessons. I'rab stays Partial — QuranMorph has no syntax and no parse is invented. QAC (GPL verbatim-only) and MASAQ (CC BY-NC) remain unused.</P>
+            <Btn label="Open Morphology & Linguistics" onPress={() => go('Morphology')} />
           </Card>
           <Card>
             <H>Rhetoric (balaghah) · Asbab al-Nuzul — placeholder, named</H>
@@ -475,8 +477,9 @@ export function AyahDetail({ params }: any) {
             </View>
           </Row>
         ))}
-        <Muted>Word meanings via Quran Foundation. Grammar/morphology: licence-blocked (QAC GPL verbatim-only; MASAQ CC BY-NC; QuranMorph CC BY via download form) — see Books → Linguistics. Rhetoric/asbab: no verified open API dataset yet.</Muted>
+        <Muted>Word meanings via Quran Foundation. Morphology (lemma + part of speech) is in the card below — QuranMorph CC BY 4.0 pack. Rhetoric/asbab: no verified open API dataset yet.</Muted>
       </Card>
+      <MorphologyCard surah={surah} ayah={ayah} />
       <Card>
         <H>Tafsir — {s.tafsirName}</H>
         <P>{tafsir || 'Loading tafsir…'}</P>
