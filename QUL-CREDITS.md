@@ -72,3 +72,33 @@ and is what the in-app labels say.
 - All four packs need the real-device pass (Arabic shaping in
   DigitalKhatt fonts on iOS/Android) and scholarly spot-check before
   any registry promotion to Live.
+
+
+## QUL catalogue downloads ledger (2026-12-16)
+
+Catalogue metadata is public on qul.tarteel.ai (214 translations,
+114 tafsir, 133 recitations; seed snapshot = first public page per
+category, 24 titles each, checked 2026-12-16; in-app Refresh re-reads
+the public category pages). **QUL file downloads require a QUL
+account sign-in** and are not bypassed. Downloadable packs therefore
+fetch the same title from AlQuran Cloud or Quran Foundation after a
+live title/language/style match against that API's edition list, and
+are stored on the user's device only — never bundled, hosted or
+redistributed by Tayiba. Unmatched titles cannot be downloaded in-app
+yet and link to their QUL page.
+
+Per-title ledger rule: every catalogue title starts as
+**"Not yet confirmed on QUL — per-title terms apply"**, rights holder =
+the named translator/author/reciter, attribution =
+"<title> — via QUL (qul.tarteel.ai); rights remain the
+author's/publisher's." The in-app ledger (QUL Catalogue → Licence
+ledger / Share licence ledger) generates the row for every listed
+title with its QUL URL, match source and pack state. A title may move
+to a confirmed status only when its QUL licence tab, the rights
+holder, or Amer's qul-bundle/QUL-account download records the terms —
+record that confirmation here with date and source before any
+store/commercial release. AlQuran Cloud terms: credit translator/
+reciter, stream/download for personal use, reciters may ask removal
+in commercial products. Quran Foundation terms: display in-app, no
+redistribution as data, cache ≤1 week (packs are the user's on-device
+copy; re-check before release).
