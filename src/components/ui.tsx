@@ -6,10 +6,16 @@ import { useApp } from '../store/AppContext';
 // cream = scripture only, emerald = orientation, gold = significance.
 // Mihrab arch only for prayer hero / Qibla / daily-ayah band. No emoji chrome.
 
-export const Screen = ({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) => {
+export const Screen = ({ title, sub, children, onScroll, scrollEventThrottle }: {
+  title: string; sub?: string; children: React.ReactNode;
+  // Optional, backwards-compatible: screens that paginate on scroll (Reader
+  // continuous mode) pass these; every other screen is unchanged.
+  onScroll?: (e: any) => void; scrollEventThrottle?: number;
+}) => {
   const { theme, go, route } = useApp();
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 120 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 120 }}
+      onScroll={onScroll} scrollEventThrottle={scrollEventThrottle}>
       {route.name !== 'Home' && (
         <TouchableOpacity onPress={() => go('Home')} accessibilityRole="button" accessibilityLabel="Back to Home">
           <Text style={{ color: theme.primary, fontWeight: '700', marginBottom: 8, minHeight: 44 }}>‹ Home</Text>

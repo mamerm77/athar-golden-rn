@@ -75,6 +75,11 @@ export type State = {
   recentSearches: string[];
   // Phase 12: deepen Partial (all local-first, persisted)
   readerMode: 'ayah' | 'flowing' | 'focus'; readerToolbar: string[];
+  // Continuous full-Quran reading is the Reader default (Amer, 2026-12-16):
+  // scrolling appends the next surah through 114. Off = single surah only.
+  // Persisted state saved before this field existed merges over init, so it
+  // defaults to true.
+  continuousReader: boolean;
   showTranslation: boolean; readerLineHeight: number;
   favPlaces: string[]; favBooks: string[]; recentBooks: string[];
   bookShelves: Record<string, string>;
@@ -125,6 +130,7 @@ const init: State = {
   focusLog: [], focusPreset: 10, errorReports: [], masjidSessions: [],
   touchClothPref: false, touchClothLast: '', playlistRepeat: 1, recentSearches: [],
   readerMode: 'ayah', readerToolbar: ['play', 'bookmark', 'details', 'note', 'playlist'],
+  continuousReader: true,
   showTranslation: true, readerLineHeight: 2.1,
   favPlaces: [], favBooks: [], recentBooks: [], bookShelves: {},
   qaidaPractice: { correct: 0, total: 0, last: '' },
