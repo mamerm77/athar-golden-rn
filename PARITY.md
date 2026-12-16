@@ -448,3 +448,43 @@ Qaloon text licence is not yet confirmed — confirmations addressed
 to Tayiba are still needed before store/commercial release, and the
 packs should be diffed against Amer's qul-bundle/QUL-account
 downloads when available. Nurani: not on QUL, still Planned.
+
+
+## QUL catalogue downloads (2026-12-16)
+
+Registry unchanged: **86 Live · 46 Partial · 4 Planned · 8 Gated ·
+23 Refused** (200/60/70 catalogue ops and Offline-first stay Partial —
+per-title licence confirmation and QUL file access are still outstanding;
+no status was inflated).
+
+New QUL Catalogue screen (Quran tab door, Books/Audio doors,
+`athar://qul`): browser for QUL's published catalogue — **214
+translations · 114 tafsir · 133 recitations** — with search, language
+filter, seed snapshot of the first public page per category
+(2026-12-16, 24+24+24 titles) and Refresh that re-reads QUL's public
+category pages and merges every resource link it can parse (cached
+≤6 days; web cross-origin reads may be blocked, then the seed stays and
+is labelled). Amer's design holds: Arabic Mushafs bundled by default;
+nothing here is included until **＋ Add → Download**.
+
+Download manager: progress (percent/MB), cancel, persisted pack state,
+storage total, remove. Packs are stored on-device only (native app
+documents; web browser storage, labelled). Reader and Ayah details read
+downloaded translation/tafsir packs offline first, streamed sources as
+fallback; recitation packs are on-device manifests wired to the matched
+edition (select reciter, play, per-surah audio downloads in Audio).
+
+Honest limits, labelled in-app: **QUL file downloads are sign-in gated**
+and are not bypassed. A pack therefore downloads the same title from a
+credited public API (AlQuran Cloud full-edition JSON, or Quran
+Foundation full translation) only when a live title match is verified
+against that API's edition list with language/style checks; QF tafsir
+matches are stream/select only (no full-pack endpoint); QUL word-timing
+segments are not included. Titles with no verified match stay Add doors
+to their QUL page. Per-title licence ledger in-app (shareable) and in
+`QUL-CREDITS.md`: every title is "Not yet confirmed on QUL — per-title
+terms apply" until a confirmation is recorded; rights remain the
+translator/author/reciter's. Verified: typecheck, web + Android
+bundles, live edition counts and pack endpoints (6,236 ayat).
+Unverified: real-device pack download/storage, QUL page-refresh parsing
+on device, scholarly spot-check of matched titles.

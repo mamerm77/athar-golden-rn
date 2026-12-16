@@ -94,6 +94,9 @@ export type State = {
   companionGoal: string; companionLog: string[];
   userAudioName: string; offlineBudgetMB: number;
   languageRequests: string[]; rootFav: string[]; studyDone: string[];
+  // QUL catalogue downloads: packs on-device only, selected pack slugs
+  qulPacks: Record<string, import('../services/qulCatalogue').QulPackMeta>;
+  qulTranslation: string; qulTafsir: string; qulRecitation: string;
 };
 const init: State = {
   themeId: 'golden', bookmarks: [], notes: {}, marks: {}, prayed: {},
@@ -137,6 +140,7 @@ const init: State = {
   companionGoal: '', companionLog: [],
   userAudioName: '', offlineBudgetMB: 500,
   languageRequests: [], rootFav: [], studyDone: [],
+  qulPacks: {}, qulTranslation: '', qulTafsir: '', qulRecitation: '',
 };
 export const todayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

@@ -4,6 +4,7 @@ import { playAudioUri, SoundHandle } from '../services/audio';
 import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row } from '../components/ui';
 import { SURAHS } from '../data/surahs';
 import { fetchSurah, Ayah } from '../services/api';
+import { packAyahText } from '../services/qulCatalogue';
 import { useApp } from '../store/AppContext';
 import { t } from '../i18n';
 
@@ -47,6 +48,7 @@ export function Quran() {
       </Row>
       <Row>
         <Btn ghost label={t(s.language, 'booksLibrary')} onPress={() => go('Books')} />
+        <Btn ghost label="QUL Catalogue" onPress={() => go('QulCatalogue')} />
         <Btn ghost label={t(s.language, 'audioReciters')} onPress={() => go('Audio')} />
         <Btn ghost label={t(s.language, 'mushafEditions')} onPress={() => go('Mushaf')} />
         <Btn ghost label={t(s.language, 'ayahDeck')} onPress={() => go('Deck')} />
@@ -91,7 +93,17 @@ export function Reader({ params }: any) {
     let alive = true;
     setState('loading');
     fetchSurah(n, s.translationEdition, s.reciterEdition)
-      .then(a => { if (alive) { setAyahs(a); setState('ready'); } })
+      .then(async a => {
+        // Downloaded QUL translation pack wins offline, ayah by ayah.
+        if (s.qulTranslation && s.qulPacks?.[s.qulTranslation]) {
+          const meta = s.qulPacks[s.qulTranslation];
+          a = await Promise.all(a.map(async x => {
+            const t = await packAyahText(s.qulTranslation, meta, n, x.n).catch(() => null);
+            return t ? { ...x, en: t } : x;
+          }));
+        }
+        if (alive) { setAyahs(a); setState('ready'); }
+      })
       .catch(() => { if (alive) setState('error'); });
     return () => {
       alive = false;
@@ -135,7 +147,7 @@ export function Reader({ params }: any) {
   };
 
   return (
-    <Screen title={SURAHS[n - 1].name} sub={`Uthmani text · ${s.translationName} · ${s.reciterName} (streamed, credited — see Books/Audio for licence notes)`}>
+    <Screen title={SURAHS[n - 1].name} sub={`Uthmani text · ${s.qulTranslation && s.qulPacks?.[s.qulTranslation] ? `${s.qulPacks[s.qulTranslation].title} (downloaded QUL pack, offline)` : s.translationName} · ${s.reciterName} (credited — see QUL Catalogue/Books for licence notes)`}>
       <Row>
         <Btn label={playing ? 'Stop audio' : 'Play surah'} onPress={() => (playing ? stop() : playFrom(0))} />
         <Btn ghost label={hide ? 'Show verses' : 'Hide verses (hifz)'} onPress={() => setHide(!hide)} />

@@ -205,3 +205,14 @@ text readers (search/jump, Madani counting). DigitalKhatt MIT text +
 OFL fonts via QUL; credit + licence ledger in QUL-CREDITS.md.
 Registry 86 Live / 46 Partial / 4 Planned / 8 Gated / 23 Refused
 (Qaloon Planned→Partial).
+
+
+## QUL catalogue downloads (2026-12-16)
+
+QUL Catalogue (Quran tab): 214 translations / 114 tafsir / 133
+recitations browser (seed snapshot + public-page refresh), Add →
+Download packs with progress/cancel/persist/remove/storage, per-title
+licence ledger, offline reader/tafsir wiring, recitation manifest +
+Audio wiring. QUL files sign-in gated — packs come from credited
+AlQuran Cloud / Quran Foundation title matches, on-device only.
+Registry unchanged 86/46/4/8/23.

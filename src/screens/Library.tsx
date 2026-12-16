@@ -14,6 +14,7 @@ import {
 } from '../services/catalog';
 import { useApp } from '../store/AppContext';
 import { HADITH_COLLECTIONS, similarVerses, SimilarVerse } from '../services/phase5';
+import { packAyahText } from '../services/qulCatalogue';
 
 // Phase 2 — Books library + Audio catalogue. Canonical home: Quran tab doors
 // (blueprint: one canonical home, doors elsewhere; never a 6th tab).
@@ -81,6 +82,7 @@ export function Books() {
 
   return (
     <Screen title="Books" sub="Library inside the Quran tab · live catalogue, licence labelled per source">
+      <Card><H>QUL Catalogue — download packs</H><P>214 translations · 114 tafsir · 133 recitations on QUL (Tarteel). Add → Download packs for offline reading; per-title licence ledger inside.</P><Btn label="Open QUL Catalogue" onPress={() => go('QulCatalogue')} /></Card>
       <Row>
         {(['Quran editions', 'Tafsir', 'Translations', 'Hadith', 'Linguistics'] as BookCat[]).map(c => (
           <Btn key={c} ghost={cat !== c} label={c} onPress={() => setCat(c)} />
@@ -264,6 +266,7 @@ export function AudioCatalogue() {
       <Row>
         <Btn ghost label="My playlists" onPress={() => go('Playlists')} />
         <Btn ghost label="Offline packs" onPress={() => go('Offline')} />
+        <Btn ghost label="QUL recitations" onPress={() => go('QulCatalogue')} />
         {!!playing && <Btn label={`Stop (${playing})`} onPress={stop} />}
       </Row>
       {!!error && <Card><P>{error}</P></Card>}
@@ -412,18 +415,27 @@ export function AyahDetail({ params }: any) {
   useEffect(() => {
     let alive = true;
     if (!ar) fetchAyahEdition('quran-uthmani', surah, ayah).then(t => { if (alive) setAr(t); }).catch(() => {});
-    fetchAyahEdition(s.translationEdition, surah, ayah)
-      .then(t => { if (alive) setTranslation(t); }).catch(() => {});
-    fetchTafsir(s.tafsirSource, surah, ayah)
-      .then(t => { if (alive) setTafsir(t); })
-      .catch(() => { if (alive) setTafsir('Could not load tafsir. Check your connection, or choose another tafsir in Books.'); });
+    // Downloaded QUL packs win offline; streamed sources are the fallback.
+    packAyahText(s.qulTranslation, s.qulPacks?.[s.qulTranslation], surah, ayah)
+      .then(t => {
+        if (t) { if (alive) setTranslation(t); return; }
+        return fetchAyahEdition(s.translationEdition, surah, ayah)
+          .then(x => { if (alive) setTranslation(x); });
+      }).catch(() => {});
+    packAyahText(s.qulTafsir, s.qulPacks?.[s.qulTafsir], surah, ayah)
+      .then(t => {
+        if (t) { if (alive) setTafsir(t); return; }
+        return fetchTafsir(s.tafsirSource, surah, ayah)
+          .then(x => { if (alive) setTafsir(x); });
+      })
+      .catch(() => { if (alive) setTafsir('Could not load tafsir. Check your connection, or choose another tafsir in Books / QUL Catalogue.'); });
     fetchWords(surah, ayah).then(w => { if (alive) setWords(w); }).catch(() => {});
     setSimilarState('Computing similar verses from the Quran text…');
     similarVerses(surah, ayah)
       .then(v => { if (alive) { setSimilar(v); setSimilarState(v.length ? '' : 'No close textual matches above the similarity threshold.'); } })
       .catch(() => { if (alive) setSimilarState('Could not load the Quran text for similarity. Check your connection.'); });
     return () => { alive = false; };
-  }, [surah, ayah, s.translationEdition, s.tafsirSource]);
+  }, [surah, ayah, s.translationEdition, s.tafsirSource, s.qulTranslation, s.qulTafsir]);
 
   const shareText = () =>
     Share.share({ message: `${ar}\n\n${translation}\n\n— ${ref} · ${s.translationName}\nShared from ATHAR` }).catch(() => {});

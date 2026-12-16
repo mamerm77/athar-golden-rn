@@ -22,6 +22,7 @@ import { DeskClock, ShareCards, HifzReview, Journal, FocusMode, MoreTools } from
 import { Phase9Hub, FamilyCircle, Schools, RootGalaxy, TafsirLibrary, TasbihNotes, TimetablePdf, MasjidMode, LegacyLetters, TouchCloth, SharePrivacy } from './src/screens/Phase9';
 import { Phase10Hub, TopicColours, GroupKhatmah, MajlisQR, VisualQuran, LanguageDepth, WidgetDesigner, GiftPool, CalmSounds, CarTv } from './src/screens/Phase10';
 import { Phase12Hub } from './src/screens/Phase12';
+import { QulCatalogue } from './src/screens/QulCatalogue';
 import { loadDigitalKhattFonts } from './src/services/dkFonts';
 import { Phase13Hub, DecisionBrief, VoiceCommands, MutashabihatLab, MajlisStudio, CompanionStudio, CharityCheck, UserAudio, OfflinePlanner, LanguageRequests, RootLab, TajweedLab, StudyProgress, WidgetExport, VideoStudio, CatalogueHealth, MushafEditions, PrintStudio, ArQibla, HadithStudy, HisnPlan, QaidaReport, TopicLab } from './src/screens/Phase13';
 
@@ -49,6 +50,7 @@ function Shell() {
       else if (head === 'search') { setTab('Quran'); go('Search'); }
       else if (head === 'majlis') { setTab('Me'); go('MajlisStudio'); }
       else if (head === 'voice') { setTab('Quran'); go('VoiceCommands'); }
+      else if (head === 'qul') { setTab('Quran'); go('QulCatalogue'); }
     };
     Linking.getInitialURL().then(handle).catch(() => {});
     const sub = Linking.addEventListener('url', e => handle(e.url));
@@ -143,6 +145,7 @@ function Shell() {
       case 'CalmSounds': return <CalmSounds />;
       case 'CarTv': return <CarTv />;
       case 'Phase12': return <Phase12Hub />;
+      case 'QulCatalogue': return <QulCatalogue />;
       case 'Phase13': return <Phase13Hub />;
       case 'DecisionBrief': return <DecisionBrief />;
       case 'VoiceCommands': return <VoiceCommands />;
