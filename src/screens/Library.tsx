@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Share, Platform } from 'react-native';
-import { Audio } from 'expo-av';
-import * as FileSystem from 'expo-file-system';
+import { playAudioUri, SoundHandle } from '../services/audio';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
-import ViewShot, { captureRef } from 'react-native-view-shot';
+import ViewShot, { captureRef, ViewShotRef } from 'react-native-view-shot';
 import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row, Badge } from '../components/ui';
 import { MUSHAFS } from '../data/content';
 import { SURAHS } from '../data/surahs';
@@ -206,8 +206,8 @@ export function AudioCatalogue() {
   const [dlOnly, setDlOnly] = useState(false);
   const [queue, setQueue] = useState<number[]>([]);
   const queueRef = useRef<number[]>([]);
-  const soundRef = useRef<Audio.Sound | null>(null);
-  useEffect(() => () => { soundRef.current?.unloadAsync().catch(() => {}); }, []);
+  const soundRef = useRef<SoundHandle | null>(null);
+  useEffect(() => () => { soundRef.current?.unload().catch(() => {}); }, []);
 
   const audio = editions.filter(e => e.format === 'audio');
   const reciters = audio.filter(e =>
@@ -219,14 +219,12 @@ export function AudioCatalogue() {
 
   const playUri = async (uri: string, label: string) => {
     try {
-      await soundRef.current?.unloadAsync().catch(() => {});
-      const { sound } = await Audio.Sound.createAsync({ uri }, { shouldPlay: true });
-      soundRef.current = sound;
+      await soundRef.current?.unload().catch(() => {});
+      soundRef.current = await playAudioUri(uri, () => setPlaying(''));
       setPlaying(label);
-      sound.setOnPlaybackStatusUpdate(st => { if (st.isLoaded && st.didJustFinish) setPlaying(''); });
     } catch { setPlaying(''); }
   };
-  const stop = async () => { await soundRef.current?.stopAsync().catch(() => {}); setPlaying(''); };
+  const stop = async () => { await soundRef.current?.stop().catch(() => {}); setPlaying(''); };
 
   const downloadSurah = async (surah: number) => {
     if (Platform.OS === 'web' || !FileSystem.documentDirectory) { setBusy('Downloads need the mobile app (not web).'); return; }
@@ -327,8 +325,8 @@ export function Playlists() {
   const [name, setName] = useState('');
   const [q, setQ] = useState('');
   const [playing, setPlaying] = useState('');
-  const soundRef = useRef<Audio.Sound | null>(null);
-  useEffect(() => () => { soundRef.current?.unloadAsync().catch(() => {}); }, []);
+  const soundRef = useRef<SoundHandle | null>(null);
+  useEffect(() => () => { soundRef.current?.unload().catch(() => {}); }, []);
   const lists = s.playlists.length
     ? s.playlists
     : (s.playlist.length ? [{ id: 'legacy', name: 'Reader playlist', items: s.playlist }] : []);
@@ -341,12 +339,10 @@ export function Playlists() {
     }
     const [surah, ayah] = items[index].split(':').map(Number);
     try {
-      await soundRef.current?.unloadAsync().catch(() => {});
-      const { sound } = await Audio.Sound.createAsync(
-        { uri: ayahAudioUrl(s.reciterEdition, globalAyah(surah, ayah)) }, { shouldPlay: true });
-      soundRef.current = sound;
+      await soundRef.current?.unload().catch(() => {});
+      soundRef.current = await playAudioUri(
+        ayahAudioUrl(s.reciterEdition, globalAyah(surah, ayah)), () => playQueue(items, index + 1, round));
       setPlaying(items[index]);
-      sound.setOnPlaybackStatusUpdate(st => { if (st.isLoaded && st.didJustFinish) playQueue(items, index + 1, round); });
     } catch { setPlaying(''); }
   };
   const save = (next: typeof lists) => update({ playlists: next, playlist: next[0]?.items ?? [] });
@@ -370,7 +366,7 @@ export function Playlists() {
           <Btn key={label} ghost={(s.playlistRepeat ?? 1) !== v} label={label} onPress={() => update({ playlistRepeat: v })} />
         ))}
       </Row>
-      {!!playing && <Btn label={`Stop (${playing})`} onPress={async () => { await soundRef.current?.stopAsync().catch(() => {}); setPlaying(''); }} />}
+      {!!playing && <Btn label={`Stop (${playing})`} onPress={async () => { await soundRef.current?.stop().catch(() => {}); setPlaying(''); }} />}
       {lists.length === 0 && <Muted>No playlists yet. Create one here, then add ayahs from the reader with “+ Playlist”.</Muted>}
       {lists.filter(l => !q || `${l.name} ${l.items.join(' ')}`.toLowerCase().includes(q.toLowerCase())).map(list => (
         <Card key={list.id}>
@@ -410,7 +406,7 @@ export function AyahDetail({ params }: any) {
   const [status, setStatus] = useState('');
   const [similar, setSimilar] = useState<SimilarVerse[]>([]);
   const [similarState, setSimilarState] = useState('');
-  const shotRef = useRef<ViewShot>(null);
+  const shotRef = useRef<ViewShotRef>(null);
   const ref = `${SURAHS[surah - 1].name} ${surah}:${ayah}`;
 
   useEffect(() => {

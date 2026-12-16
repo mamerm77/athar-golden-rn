@@ -276,7 +276,7 @@ export function Mushaf({ params }: any) {
   const sRef = useRef(s);
   sRef.current = s;
   const listRef = useRef<FlatList<any>>(null);
-  const stripRef = useRef<ScrollView>(null);
+  const stripRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const sliderWidthRef = useRef(1);
 
   const palette = PALETTES[s.mushafBg] ?? PALETTES.cream;
@@ -596,7 +596,8 @@ export function Mushaf({ params }: any) {
                     <Chip theme={theme} label={`Load earlier pages (from ${Math.max(1, range.start - 6)})`}
                       onPress={() => setRange(r => ({ ...r, start: Math.max(1, r.start - 6) }))} />
                   </View>
-                ) : null}
+                
+                ) : undefined}
                 ListFooterComponent={range.end < MUSHAF_PAGES ? (
                   <View style={{ alignItems: 'center', paddingVertical: 10 }}>
                     <Chip theme={theme} label="Load more pages"

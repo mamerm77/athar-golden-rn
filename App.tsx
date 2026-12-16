@@ -33,7 +33,7 @@ function Shell() {
   // Phase 4 deep links (Spotlight/shortcut groundwork): athar://surah/112,
   // athar://prayer, athar://khatmah, athar://athkar, athar://learn, athar://qibla
   useEffect(() => {
-    const handle = (url: string | null) => {
+    const handle = (url: string | null | undefined) => {
       if (!url) return;
       const m = url.replace(/^athar(golden)?:\/\//, '').split(/[/?#]/).filter(Boolean);
       const [head, arg] = m;

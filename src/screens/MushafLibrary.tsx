@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Linking, Platform, Text, TextInput, View } from 'react-native';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { Screen, Card, H, P, Muted, Btn, Row, Badge } from '../components/ui';
 import { useApp } from '../store/AppContext';
 import { MUSHAF_LIBRARY, MushafEdition } from '../data/mushafLibrary';
