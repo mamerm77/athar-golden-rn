@@ -21,7 +21,7 @@ Status key: **done** = works in this build · **partial** = real but incomplete 
 |---|---|---|
 | 5-tab shell (Golden: Books/Audio/Alerts/Tools/Quran; ATHAR blueprint IA) | done | `App.tsx` — Home·Quran·Dhikr·Prayer·Me, medallion tabs, no emoji |
 | Mushaf page reader (King Fahd pages, line-by-line) | partial | Phase 6: real 604-page Madani reader (`Mushaf.tsx`+`services/mushaf.ts`) rendering line-by-line Uthmani text in Noto Naskh from Quran Foundation page/line layout data (display-in-app, credited, ≤6-day cache, never bundled). RTL paging, thumbnail scrubber + drag slider, jump surah/juz/page, juz/hizb/rub markers, surah header+basmala, night/page colours, two-page spread ≥700px, continuous scroll mode, tap-ayah bookmark/note. No page images — King Fahd Complex licence still needed for facsimile pages |
-| Riwayat: Hafs / Warsh / Qaloon (+Fahd, Indo-Pak) | partial | Phase 6: Hafs Madani page reader real (above); Warsh/Qaloon/Indo-Pak honest placeholders — never Hafs text shown as another riwayah; need verified riwayah text/layout sources |
+| Riwayat: Hafs / Warsh / Qaloon (+Fahd, Indo-Pak) | partial | Phase 6: Hafs Madani page reader real (above). QUL 2026-12-16: bundled Madani DK V1 (604pp) + Indo-Pak 15 (610pp) page layouts offline (DigitalKhatt MIT text, OFL fonts via QUL CDN); real Warsh (6,213 ayat) + Qaloon (6,214) Unicode text readers bundled (Madani counting, search/jump) — text only, QUL has no Warsh/Qaloon page layout. Never Hafs text shown as another riwayah. Licence ledger QUL-CREDITS.md; device/scholarly check pending |
 | Flowing text reader, 114 surahs | done | `Reader` — Uthmani via AlQuran Cloud, search, resume position. Offline pack still needed |
 | Translation alongside (70+ in Golden) | partial | Phase 2: 124 translation editions live via AlQuran Cloud, selectable in Books → Translations and used in reader (streamed, translator credited; not bundled). Golden 160 needs per-title licences/offline packs |
 | Tafsir (60+ books) | partial | Phase 2: 20 Quran Foundation + 6 AlQuran Cloud tafsirs live per-ayah in Ayah details, selectable in Books → Tafsir. Golden 82 needs per-title licences + offline packs |
@@ -400,6 +400,7 @@ shareable). Remaining Partial/Planned cannot finish in code alone:
     share, paging, RTL, deep links, camera/mic permissions).
 Remaining Partial (45) blockers are exactly the groups above; remaining
 Planned (5): 3D island, QuranTV/Live, Qaloon, Nurani, linguistics.
+(Qaloon moved Planned→Partial by the QUL integration below.)
 
 ## Expo SDK 58 upgrade (2026-12-15)
 
@@ -416,3 +417,34 @@ and legacy names throw); React 19 / RN 0.88 type fixes (Linking handler,
 ScrollView/ViewShot refs, FlatList header). Verified: typecheck pass,
 web export (title "Quran Tayiba", markers present), Android Hermes
 bundle pass. Not yet verified on a real device — that is the next step.
+
+## QUL / DigitalKhatt integration (2026-12-16)
+
+Registry: **86 Live · 46 Partial · 4 Planned · 8 Gated · 23 Refused**
+(Qaloon riwayah Planned→Partial; no other status change — Mushaf
+Hafs/Warsh/Fahd/Indo-Pak/line-by-line stay Partial pending licence
+confirmation, device pass and scholarly spot-check).
+
+Shipped in the Mushaf screen as edition chips: Hafs Madani (streamed
+Quran Foundation, unchanged), **Madani DK V1** (604pp/15-line bundled
+offline), **Indo-Pak 15** (610pp/15-line bundled offline), **Warsh
+text** (6,213 ayat) and **Qaloon text** (6,214 ayat) real Unicode
+ayah readers with surah browse, ayah/surah:ayah jump and Arabic
+search (Madani counting, labelled). Arabic packs bundled by default
+(~6.6 MB with fonts); translation books remain download-on-request.
+No KFGQPC page (glyph) fonts bundled.
+
+Provenance (full ledger: `QUL-CREDITS.md`): QUL file downloads are
+sign-in gated and its Qaloon script is unpublished (404; absent from
+the 29-script catalogue), so fonts came from QUL's public CDN
+(DigitalKhatt Old Madina + IndoPak, SIL OFL 1.1), page text/line
+breaks from DigitalKhatt's MIT repository (upstream of QUL's Digital
+Khatt resources), and Warsh/Qaloon text from the fonts.quran.ws QPC
+script bundles (source: quranpedia.mushaf#4/#7). QUL layout bundling
+relies on the maintainer statement (issue #596: layouts free for
+personal/commercial bundling); QUL per-resource licence tabs still
+say "not yet confirmed" for layouts, scripts and fonts, and Warsh/
+Qaloon text licence is not yet confirmed — confirmations addressed
+to Tayiba are still needed before store/commercial release, and the
+packs should be diffed against Amer's qul-bundle/QUL-account
+downloads when available. Nurani: not on QUL, still Planned.
