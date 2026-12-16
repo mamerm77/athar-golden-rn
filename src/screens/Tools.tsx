@@ -16,16 +16,21 @@ import * as Location from 'expo-location';
 import { Screen, Card, ScriptureCard, H, P, Muted, Ar, Btn, Row, Tile, Badge } from '../components/ui';
 import { useApp, todayKey } from '../store/AppContext';
 import {
-  fetchHisnIndex, fetchHisnChapter, fetchMonthTimetable, fetchAsma,
+  fetchMonthTimetable, fetchAsma,
   fetchHijriMonth, convertGtoH, convertHtoG, fetchMosques, khatmahWird,
   pageToJuz, ensureNotifPermission, scheduleKhatmahReminder,
   schedulePrayerNotifications, cancelAtharNotifications, streakDays,
 } from '../services/tools';
+import {
+  OPENDUA_ATTRIBUTION, OPENDUA_PACK_MB, HisnPackItem, HisnPackMeta, HisnSource,
+  downloadHisnPack, fetchHisnChapterLicensed, fetchHisnIndexLicensed,
+  hisnPackMeta, removeHisnPack,
+} from '../services/hisnHadith';
 
 // ---------- shared types (mirror the services/tools contract) ----------
 type HisnSummary = { id: number; title: string; audioUrl?: string };
-type HisnItem = { id: number; ar: string; translit: string; en: string; repeat: number; audio?: string };
-type HisnChapterData = { title: string; items: HisnItem[] };
+type HisnItem = HisnPackItem;
+type HisnChapterData = { title: string; items: HisnItem[]; source: HisnSource };
 type TimetableDay = { gregorian: string; hijri: string; timings: Record<string, string> };
 type AsmaName = { n: number; ar: string; translit: string; meaning: string };
 type HijriDay = { gregorian: string; hijriDay: number | string; hijri: string; holidays?: string[] | string };
@@ -244,8 +249,22 @@ export function Athkar() {
     Protection: ['protection', 'evil', 'devil', 'shirk', 'ruqyah', 'magic'],
     Gratitude: ['gratitude', 'blessing', 'rain', 'thunder', 'new moon'],
   };
-  const { data, error, loading, retry } = useLoad<HisnSummary[]>(() => fetchHisnIndex(), []);
-  const chapters = (data || []).filter((ch: HisnSummary) =>
+  const { data, error, loading, retry } = useLoad<{ chapters: HisnSummary[]; source: HisnSource }>(() => fetchHisnIndexLicensed(), []);
+  const hisnSource: HisnSource = data?.source ?? 'official';
+  const [packMeta, setPackMeta] = useState<HisnPackMeta | null>(null);
+  const [packBusy, setPackBusy] = useState('');
+  const packAbort = useRef<AbortController | null>(null);
+  useEffect(() => { hisnPackMeta().then(setPackMeta).catch(() => {}); }, []);
+  const downloadPack = async () => {
+    const ctl = new AbortController(); packAbort.current = ctl;
+    setPackBusy('Downloading OpenDua Hisn pack… 0%');
+    try {
+      const meta = await downloadHisnPack(pct => setPackBusy(`Downloading OpenDua Hisn pack… ${pct}%`), ctl.signal);
+      setPackMeta(meta); setPackBusy(''); retry();
+    } catch (e: any) { setPackBusy(ctl.signal.aborted ? 'Download cancelled — official stream fallback stays.' : errMsg(e)); }
+  };
+  const removePack = async () => { await removeHisnPack(); setPackMeta(null); retry(); };
+  const chapters = (data?.chapters || []).filter((ch: HisnSummary) =>
     (!favOnly || s.favHisn.includes(ch.id)) &&
     (cat === 'All' || CATS[cat].some(k => ch.title.toLowerCase().includes(k))) &&
     (!q.trim() || ch.title.toLowerCase().includes(q.trim().toLowerCase()) || String(ch.id) === q.trim()))
@@ -276,6 +295,26 @@ export function Athkar() {
         <Row>{['travel', 'illness', 'anxiety', 'gratitude', 'sleep', 'waking', 'rain', 'debt', 'grief', 'protection'].map(m => (
           <Btn key={m} ghost={q !== m} label={m} onPress={() => setQ(q === m ? '' : m)} />
         ))}</Row>
+      </Card>
+      <Card>
+        <H>Licensed Hisn pack — OpenDua (CC BY 4.0)</H>
+        {packMeta ? (
+          <>
+            <P>Downloaded: OpenDua v{packMeta.version} · {packMeta.entries} entries · {packMeta.chapters} chapters · {(packMeta.bytes / 1048576).toFixed(2)} MB on this device. Chapters below read offline from the pack, with Hisn source number per entry and recitation by Muhammad Jumah.</P>
+            <Btn ghost label="Remove pack" onPress={removePack} />
+          </>
+        ) : (
+          <>
+            <P>＋ Add the licensed pack ({OPENDUA_PACK_MB} MB): all 267 entries / 132 chapters offline, OpenDua English + transliteration + recitation. Until then chapters stream from hisnmuslim.com (official API, no published licence — labelled fallback).</P>
+            {!!packBusy && <Muted>{packBusy}</Muted>}
+            <Row>
+              <Btn label="＋ Add → Download pack" onPress={downloadPack} />
+              {!!packBusy && <Btn ghost label="Cancel" onPress={() => packAbort.current?.abort()} />}
+            </Row>
+          </>
+        )}
+        <Muted>{OPENDUA_ATTRIBUTION}</Muted>
+        <Muted>Per-entry authenticity grading is not supplied by OpenDua v0.0.5 (its reference fields are empty), so none is shown or inferred — a scholarly reviewer must approve a grading source.</Muted>
       </Card>
       <Input value={q} onChangeText={setQ} placeholder="Search chapters by title or number…" label="Search Hisn chapters" />
       <Row>
@@ -317,10 +356,10 @@ export function Athkar() {
       ))}
 
       <Muted>
-        Source: Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani, via the hisnmuslim.com official
-        API. Per-entry hadith grading is not supplied by that API, so none is shown for these
-        chapters — the seed sets above are the ones with per-item grading labels. Chapters are
-        cached on this device after first load, so they reopen offline.
+        {hisnSource === 'opendua'
+          ? `Source: licensed OpenDua pack on this device. ${OPENDUA_ATTRIBUTION}`
+          : "Source: Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani, streamed via the hisnmuslim.com official API (fallback — no published licence, cached ≤6 days, never bundled). Download the OpenDua CC BY pack above for licensed offline use."}
+        {' '}Per-entry grading is supplied by neither source, so none is shown — the seed sets above are the ones with per-item grading labels.
       </Muted>
     </Screen>
   );
@@ -333,7 +372,7 @@ export function HisnChapter({ params }: any) {
   const { s, update, go, logActivity, theme } = useApp();
   const chapterId: number = Number(params?.id) || 27;
   const { data, error, loading, retry } = useLoad<HisnChapterData>(
-    () => fetchHisnChapter(chapterId), [chapterId]);
+    () => fetchHisnChapterLicensed(chapterId), [chapterId]);
   const items: HisnItem[] = data?.items || [];
   const title: string = data?.title || params?.title || `Hisn al-Muslim ch. ${chapterId}`;
 
@@ -464,6 +503,7 @@ export function HisnChapter({ params }: any) {
               <Ar size={28}>{item.ar}</Ar>
               {!!item.translit && <P style={{ fontStyle: 'italic', marginTop: 10 }}>{item.translit}</P>}
               {!!item.en && <P style={{ marginTop: 6 }}>{item.en}</P>}
+              <Muted>Hisn al-Muslim no. {item.sourceRef || item.id}{item.entryType !== 'invocation' ? ` · ${item.entryType}` : ''}{item.references.length ? ` · Source: ${item.references.join('; ')}` : ' · No source citation / grading supplied by this dataset — none inferred'}</Muted>
               <Text style={{ fontSize: 56, fontWeight: '800', textAlign: 'center', marginTop: 14, color: theme.text }}>
                 {repeat - c}
               </Text>
@@ -490,8 +530,10 @@ export function HisnChapter({ params }: any) {
         </Row>
       )}
       <Muted>
-        Source: Hisn al-Muslim ch. {chapterId} via hisnmuslim.com (official API). Per-entry grading
-        is not supplied by the API, so none is shown. Loaded chapters are cached for offline use.
+        {data?.source === 'opendua'
+          ? `Source: Hisn al-Muslim ch. ${chapterId} from the licensed OpenDua pack on this device (offline). ${OPENDUA_ATTRIBUTION}`
+          : `Source: Hisn al-Muslim ch. ${chapterId} streamed via hisnmuslim.com official API (fallback, no published licence, cached ≤6 days). Download the OpenDua CC BY pack in Athkar for licensed offline use.`}
+        {' '}Per-entry grading is not supplied, so none is shown or inferred.
       </Muted>
     </Screen>
   );

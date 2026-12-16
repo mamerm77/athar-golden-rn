@@ -520,3 +520,43 @@ annotates no roots; 10 original grammar lessons (review pending).
 per-word parse is invented; a licensed syntax corpus + scholarly
 proofread remain Decision Brief items. QAC (GPL verbatim-only) and
 MASAQ (CC BY-NC) remain unused.
+
+
+## Hisn OpenDua + hadith rights (2026-12-16)
+
+Registry unchanged: **86 Live · 47 Partial · 3 Planned · 8 Gated ·
+23 Refused** (Hisn and Hadith stay Partial — grading source/proofread
+and hadith English licence remain outstanding; no inflation).
+
+**Hisn:** OpenDua licence verified live 2026-12-16
+(opendua.hdfund.org/developers): independently authored English,
+transliteration, editorial metadata, dataset structure **and recitation**
+licensed **CC BY 4.0** with attribution + reciter credit; no ownership
+claim over underlying religious texts. Dataset v0.0.5 (267 entries,
+132 chapters, reciter Muhammad Jumah) integrated as an Add -> Download
+pack (single 746 KB catalogue JSON, validated 132/267 before saving,
+progress/cancel/remove, on-device storage, offline chapters/counter/
+audio, Hisn source number per entry, attribution in Athkar + chapter).
+Official hisnmuslim.com API remains only as a labelled streamed fallback
+(no published licence, cache <=6 days, never bundled) until the pack is
+downloaded. **Honest limit:** OpenDua v0.0.5 reference fields are empty
+and it carries no per-entry authenticity grading — grading is never
+shown or inferred from a source number; scholarly reviewer must approve
+a grading source (grader + work per entry) and proofread.
+
+**Hadith rights audit (2026-12-16):** hadith-api (Unlicense compilation
+of sunnah.com editions) English identified per collection — Bukhari:
+Muhammad Muhsin Khan (Darussalam); Muslim: Abdul Hamid Siddiqui;
+Abu Dawud: Yaser Qadhi / Nasiruddin al-Khattab (Darussalam 2008);
+Tirmidhi: Darussalam edition, translator to confirm; Nasa'i + Ibn Majah:
+Nasiruddin al-Khattab (Darussalam 2007); Muwatta/Nawawi/Qudsi/Dehlawi:
+unnamed in dataset. **No collection has a verified open English
+licence and no complete openly-licensed alternative was found**, so
+English is restricted in-app: Arabic + reference + named-scholar grades
+by default; English (and English search) only behind an explicit
+rights-notice toggle, streamed never bundled, excluded from shares
+unless shown (then translator credited). In-app shareable rights ledger
++ `HISN-HADITH-CREDITS.md`. Store release needs written terms
+(Decision Brief A6) or a licensed/commissioned translation. Grades are
+shown only where the dataset supplies them, always with the grader's
+name; Bukhari/Muslim carry none and none is invented.

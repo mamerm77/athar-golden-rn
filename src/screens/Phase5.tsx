@@ -11,6 +11,7 @@ import {
   searchTopics, fetchTopic, topicColour, searchQuranText, Topic, TopicAyah, TextHit,
 } from '../services/phase5';
 import { ayahAudioUrl } from '../services/catalog';
+import { HADITH_ENGLISH_NOTICE, HADITH_RIGHTS, hadithRightsFor } from '../services/hisnHadith';
 import { useApp } from '../store/AppContext';
 
 // Phase 5 — Hadith collections, Quran search (Surah/Text/Topics), verse video.
@@ -24,13 +25,23 @@ const inputStyle = (theme: any) => ({
 export function HadithLibrary() {
   const { go, s } = useApp();
   return (
-    <Screen title="Hadith" sub="10 collections live · Arabic + English · grading only where the source supplies it">
+    <Screen title="Hadith" sub="10 collections · Arabic + reference + named grades · English restricted (rights unconfirmed)">
       <Muted>
         Source: fawazahmed0/hadith-api dataset via jsDelivr CDN (project under The Unlicense),
-        streamed in-app and never bundled. English translators are not named in the dataset —
-        a per-translation rights check and scholarly proofread are required before store release.
-        Sunnah.com is not used (its API needs a requested key and forbids copying whole books).
+        streamed in-app and never bundled. The Unlicense covers the dataset compilation, not the
+        modern English translations. {HADITH_ENGLISH_NOTICE} Sunnah.com API is not used (key-gated,
+        forbids copying whole books).
       </Muted>
+      <Card>
+        <H>Translator-rights ledger (audit 2026-12-16)</H>
+        {HADITH_RIGHTS.map(r => (
+          <Muted key={r.collection}>{r.name}: English by {r.translator} · {r.publisher} · rights {r.status}. {r.evidence}. Next: {r.action}.</Muted>
+        ))}
+        <Btn ghost label="Share rights ledger" onPress={() => Share.share({ message:
+          'Quran Tayiba — hadith English translator-rights ledger (audit 2026-12-16)\n\n' +
+          HADITH_RIGHTS.map(r => `${r.name}: ${r.translator} · ${r.publisher} · rights ${r.status}. ${r.evidence}. Next: ${r.action}.`).join('\n') +
+          '\n\nNo collection has a verified open English licence; English is restricted in-app until written terms or a licensed replacement.' }).catch(() => {})} />
+      </Card>
       {!!s.favHadith.length && <Card><H>Favourites ({s.favHadith.length})</H><Muted>{s.favHadith.join(' · ')}</Muted></Card>}
       {HADITH_COLLECTIONS.map(c => (
         <TouchableOpacity key={c.id} onPress={() => go('HadithCollection', { collection: c.id })}
@@ -51,16 +62,22 @@ export function HadithCollection({ params }: any) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState<HadithItem[] | null>(null);
   const [busy, setBusy] = useState('');
+  const [showEn, setShowEn] = useState(false);
   useEffect(() => { fetchHadithSections(collection).then(setSections).catch(() => setBusy('Could not load books. Check your connection.')); }, [collection]);
   const search = async () => {
+    if (!showEn) { setBusy('English search is restricted until you show English above (rights unconfirmed).'); return; }
     setBusy('Searching the full collection…');
     try { setResults(await searchHadith(collection, q)); setBusy(''); }
     catch { setBusy('Search failed. Check your connection.'); }
   };
   return (
-    <Screen title={meta?.name ?? collection} sub="Books/chapters · full-text English search · Arabic + English per hadith">
+    <Screen title={meta?.name ?? collection} sub="Books/chapters · Arabic + reference + named grades · English restricted">
+      <Card>
+        <Muted>English: {hadithRightsFor(collection)?.translator} · {hadithRightsFor(collection)?.publisher} · rights unconfirmed. {HADITH_ENGLISH_NOTICE}</Muted>
+        <Btn ghost={!showEn} label={showEn ? 'Hide English (rights unconfirmed)' : 'Show streamed English — I understand rights are unconfirmed'} onPress={() => setShowEn(!showEn)} />
+      </Card>
       <Row>
-        <TextInput value={q} onChangeText={setQ} placeholder="Search this collection (English)…"
+        <TextInput value={q} onChangeText={setQ} placeholder={showEn ? 'Search this collection (English)…' : 'Enable English above to search'}
           accessibilityLabel="Search hadith" style={{ ...inputStyle(theme), flex: 1 }} />
         <Btn label="Search" onPress={search} />
       </Row>
@@ -68,7 +85,7 @@ export function HadithCollection({ params }: any) {
       {results !== null && (
         <>
           <H>{results.length} results{results.length === 40 ? ' (first 40)' : ''}</H>
-          {results.map(h => <HadithCard key={h.number} collection={collection} h={h} />)}
+          {results.map(h => <HadithCard key={h.number} collection={collection} h={h} showEn={showEn} />)}
           <Btn ghost label="Back to books" onPress={() => setResults(null)} />
         </>
       )}
@@ -83,7 +100,7 @@ export function HadithCollection({ params }: any) {
   );
 }
 
-function HadithCard({ collection, h }: { collection: string; h: HadithItem }) {
+function HadithCard({ collection, h, showEn }: { collection: string; h: HadithItem; showEn?: boolean }) {
   const { s, update } = useApp();
   const key = `${collection}:${h.number}`;
   const fav = s.favHadith.includes(key);
@@ -92,7 +109,9 @@ function HadithCard({ collection, h }: { collection: string; h: HadithItem }) {
     <ScriptureCard>
       <Row><Badge label={`${name} ${h.number}`} /><Muted> Book {h.book}, Hadith {h.inBook}</Muted></Row>
       {!!h.ar && <Ar size={22}>{h.ar}</Ar>}
-      <P>{h.en}</P>
+      {showEn && !!h.en
+        ? <><P>{h.en}</P><Muted>English: {hadithRightsFor(collection)?.translator} · rights unconfirmed — streamed preview only, not licensed for redistribution.</Muted></>
+        : <Muted>English hidden — translator rights unconfirmed (see ledger in Hadith library).</Muted>}
       {h.grades.length > 0
         ? h.grades.map((g, i) => <Muted key={i}>Grade: {g.grade} — {g.name}</Muted>)
         : <Muted>No grade supplied by this dataset for this entry — none invented.</Muted>}
@@ -100,7 +119,7 @@ function HadithCard({ collection, h }: { collection: string; h: HadithItem }) {
         <Btn ghost label={fav ? 'Favourited' : 'Favourite'} onPress={() =>
           update({ favHadith: fav ? s.favHadith.filter(f => f !== key) : [...s.favHadith, key] })} />
         <Btn ghost label="Share" onPress={() =>
-          Share.share({ message: `${h.en}\n\n— ${name} ${h.number} (Book ${h.book}, Hadith ${h.inBook})\nShared from ATHAR` }).catch(() => {})} />
+          Share.share({ message: `${showEn && h.en ? h.en + '\n\n' : ''}${h.ar ? h.ar + '\n\n' : ''}— ${name} ${h.number} (Book ${h.book}, Hadith ${h.inBook})${h.grades.length ? '\n' + h.grades.map(g => `Grade: ${g.grade} — ${g.name}`).join('\n') : ''}${showEn && h.en ? `\nEnglish: ${hadithRightsFor(collection)?.translator} (rights unconfirmed)` : ''}\nShared from Quran Tayiba` }).catch(() => {})} />
       </Row>
     </ScriptureCard>
   );
@@ -112,6 +131,7 @@ export function HadithSection({ params }: any) {
   const [items, setItems] = useState<HadithItem[]>([]);
   const [error, setError] = useState('');
   const [shown, setShown] = useState(20);
+  const [showEn, setShowEn] = useState(false);
   useEffect(() => {
     fetchHadithSection(collection, section).then(setItems)
       .catch(() => setError('Could not load this book. Check your connection.'));
@@ -120,8 +140,9 @@ export function HadithSection({ params }: any) {
     <Screen title={`Book ${section}`} sub={params?.sectionName ?? ''}>
       {!!error && <Card><P>{error}</P></Card>}
       {items.length === 0 && !error && <P>Loading hadith…</P>}
-      <Muted>{items.length} hadith in this book · Arabic + English streamed from hadith-api dataset (Unlicense project; translation rights check pending)</Muted>
-      {items.slice(0, shown).map(h => <HadithCard key={h.number} collection={collection} h={h} />)}
+      <Muted>{items.length} hadith in this book · Arabic streamed from hadith-api dataset (Unlicense project). English by {hadithRightsFor(collection)?.translator} is restricted — rights unconfirmed.</Muted>
+      <Btn ghost={!showEn} label={showEn ? 'Hide English (rights unconfirmed)' : 'Show streamed English — I understand rights are unconfirmed'} onPress={() => setShowEn(!showEn)} />
+      {items.slice(0, shown).map(h => <HadithCard key={h.number} collection={collection} h={h} showEn={showEn} />)}
       {shown < items.length && <Btn label={`Show more (${items.length - shown} left)`} onPress={() => setShown(shown + 20)} />}
     </Screen>
   );

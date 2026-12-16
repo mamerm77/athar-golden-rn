@@ -159,7 +159,7 @@ export function Books() {
 
       {cat === 'Hadith' && (
         <>
-          <Muted>Phase 5: 10 collections live via fawazahmed0/hadith-api dataset on jsDelivr (project under The Unlicense; streamed, never bundled). Arabic + English, books/chapters, full-text search, favourites, grading only where the dataset supplies it. English translators unnamed in dataset — rights check + scholarly proofread before store release. Golden's 32 books need further licensed corpora.</Muted>
+          <Muted>Phase 5: 10 collections live via fawazahmed0/hadith-api dataset on jsDelivr (project under The Unlicense; streamed, never bundled). Arabic + reference + named grades, books/chapters, favourites. English restricted: 2026-12-16 audit identified translators per collection, none openly licensed — rights ledger in Hadith library; written terms or licensed replacement before store release. Golden's 32 books need further licensed corpora.</Muted>
           {HADITH_COLLECTIONS.map(c => (
             <Card key={c.id}><H>{c.name}</H><Muted>{c.note}</Muted>
               <Btn ghost label="Open collection" onPress={() => go('HadithCollection', { collection: c.id })} /></Card>
